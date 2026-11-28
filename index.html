@@ -351,33 +351,38 @@ li{display:list-item;text-align:-webkit-match-parent}
 ul{list-style-type:disc}
 
 /* ---------- fiche joueur ----------
-   Nouvelle fiche (player-info.html) : meme donnees qu'avant, nouveau rendu.
+   Design remplace par le fichier fourni (player_info.html) : panneau simple,
+   violet fixe (pas liee a la couleur du menu), cartes a fond quasi-noir.
    pointer-events:none, elle ne doit jamais capter un clic ni bloquer le menu.
-   Toutes les tailles sont en vh (comme le reste du menu). La couleur
-   principale suit la couleur du menu (--mn-acc-rgb). */
-/* Rendue bien plus petite et collee en haut a gauche de l'ecran a la demande
-   (independante de la position du menu : plus de right/top:50% centre sur
-   le menu, place fixe pres du coin). */
-.jul-pcard{position:fixed;left:0;top:0;right:auto;width:19vh;box-sizing:border-box;padding:0.22vh 1vh 0.85vh;font-family:var(--menu-font);color:#f4f4f6;pointer-events:none;-webkit-user-select:none;user-select:none;cursor:default;z-index:9997;border-radius:1.2vh;background:rgba(10,10,12,0.94);border:0.1vh solid rgba(255,255,255,0.07);box-shadow:none;overflow:hidden}
-.jul-pcard::before{content:"";position:absolute;inset:0 0 auto 0;height:0.1vh;background:linear-gradient(90deg,transparent,rgb(var(--mn-acc-rgb)),transparent);opacity:.8}
-.jul-pc-head{display:flex;align-items:center;justify-content:space-between;gap:0.9vh;padding:1.05vh 0 0.85vh;border-bottom:0.1vh solid rgba(255,255,255,0.07);font-size:1.05vh;font-weight:600;letter-spacing:0.01em}
-.jul-pc-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jul-pc-id{flex:none;padding:0.18vh 0.7vh;border-radius:92vh;background:rgba(var(--mn-acc-rgb),0.35);color:#fff;font-size:0.95vh;font-variant-numeric:tabular-nums}
-.jul-pc-group{padding:0.75vh 0}
-.jul-pc-group+.jul-pc-group{border-top:0.1vh solid rgba(255,255,255,0.07)}
-.jul-pc-group:last-child{padding-bottom:0}
-.jul-pc-row{display:flex;align-items:center;height:2.4vh;font-size:1.05vh}
-.jul-pc-row svg{flex:none;width:1.35vh;height:1.35vh;margin-right:0.85vh;fill:rgba(255,255,255,0.55)}
-.jul-pc-row svg.stroke{fill:none;stroke:rgba(255,255,255,0.55);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.jul-pc-row .k{flex:none;color:rgba(255,255,255,0.62)}
-.jul-pc-row .v{flex:0 1 auto;min-width:0;margin-left:auto;padding-left:0.7vh;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jul-pc-row.vital .bar{position:relative;flex:none;width:0.35vh;height:1.5vh;margin-right:0.85vh;border-radius:0.3vh;background:rgba(255,255,255,0.1);overflow:hidden}
-.jul-pc-row.vital .bar i{position:absolute;inset:auto 0 0 0;height:var(--v,0%);border-radius:0.3vh}
-.jul-pc-row.vital svg{margin-right:0.55vh}
-.jul-pc-row.health svg{fill:#34d27b}
-.jul-pc-row.armor svg{fill:#4a8dff}
-.jul-pc-row.health .bar i{background:linear-gradient(to top,#1fa85d,#5df0a0)}
-.jul-pc-row.armor .bar i{background:linear-gradient(to top,#2f6fe0,#7fb0ff)}
+   Position calee sur le menu (positionPlayerCard, inchangee) ; les donnees
+   passent par l'action NUI displayPlayerCard deja existante (pas de nouveau
+   postMessage, tout reste dans la meme page). */
+.jul-pi-panel{position:fixed;left:0;top:0;width:340px;box-sizing:border-box;padding:18px 14px 14px;
+  background:rgba(18,18,20,0.88);border-radius:10px;font-family:var(--menu-font);color:#e9e9ec;
+  pointer-events:none;-webkit-user-select:none;user-select:none;cursor:default;z-index:9997}
+.jul-pi-header{display:flex;justify-content:space-between;align-items:center;padding:0 3px}
+.jul-pi-tag{font-size:14.5px;font-weight:500;color:#fff;padding:2px 6px;background:rgba(157,0,255,0.28);
+  border:1.5px solid #9d00ff;border-radius:4px;line-height:1.25}
+.jul-pi-headerline{height:3px;margin:8px 3px 10px;background:#9d00ff;border-radius:2px}
+.jul-pi-card{border-radius:7px;padding:6px 10px;margin-bottom:8px}
+.jul-pi-card:last-child{margin-bottom:0}
+.jul-pi-row{display:flex;justify-content:space-between;align-items:center;height:32.5px}
+.jul-pi-label{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:500}
+.jul-pi-label svg{width:19px;height:19px;flex-shrink:0;fill:#9d00ff}
+.jul-pi-label svg.stroke{fill:none;stroke:#9d00ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jul-pi-value{font-size:14px;font-weight:400}
+.jul-pi-card.jul-pi-small .jul-pi-row{height:32px}
+.jul-pi-card.jul-pi-small .jul-pi-label{font-size:13px}
+.jul-pi-card.jul-pi-small .jul-pi-value{font-size:13px}
+.jul-pi-card.jul-pi-small .jul-pi-label svg{width:17px;height:17px}
+.jul-pi-stats{display:flex;gap:6px;margin-bottom:8px}
+.jul-pi-stat{flex:1;margin-bottom:0;padding:10px 9px 12px}
+.jul-pi-stathead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;padding-right:2px}
+.jul-pi-stat .jul-pi-label{gap:8px}
+.jul-pi-bar{height:9px;background:rgba(255,255,255,0.08);border-radius:6px;overflow:hidden}
+.jul-pi-fill{height:100%;width:0%;border-radius:6px;transition:width .35s ease}
+.jul-pi-fill.health{background:#2fd13a}
+.jul-pi-fill.armor{background:#4f7fd6}
 /* ---------- contour du menu : a droite (defaut), tout autour, ou aucun (setEdgeStyle) ----------
    Les ombres portees noires sont supprimees : rien ne doit apparaitre derriere le menu. */
 [data-edge="all"] .menu-head,[data-edge="all"] .menu-card,[data-edge="all"] .menu-footer{border-color:rgb(var(--mn-acc-rgb));border-width:0.3vh}
@@ -1389,14 +1394,32 @@ const PC_ICON={
   bolt:'<svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>'
 };
 function buildPlayerCard(){
-  const c=$('div','jul-pcard');
-  const row=(k,label,icon)=>`<div class="jul-pc-row">${PC_ICON[icon]}<span class="k">${label}</span><span class="v" data-k="${k}">-</span></div>`;
-  const vital=(f,k,label,icon)=>`<div class="jul-pc-row vital ${f}">${PC_ICON[icon]}<span class="bar"><i data-f="${f}f"></i></span><span class="k">${label}</span><span class="v" data-k="${k}">-</span></div>`;
+  const c=$('div','jul-pi-panel');
+  const row=(k,label,icon)=>`<div class="jul-pi-row"><span class="jul-pi-label">${PC_ICON[icon]}${label}</span><span class="jul-pi-value" data-k="${k}">-</span></div>`;
   c.innerHTML=`
-    <div class="jul-pc-head"><span class="jul-pc-title" data-k="Title">-</span><span class="jul-pc-id" data-k="Player ID">-</span></div>
-    <div class="jul-pc-group">${row('Character','Character','user')}${row('Phone','Phone','phone')}${row('Radio','Radio','radio')}${row('Job','Job','job')}${row('Group','Group','group')}</div>
-    <div class="jul-pc-group">${vital('health','Health','Health','heart')}${vital('armor','Armor','Armor','shield')}</div>
-    <div class="jul-pc-group">${row('Distance','Distance','target')}${row('Vehicle','Vehicle','car')}${row('Weapon','Weapon','gun')}</div>`;
+    <div class="jul-pi-header"><span class="jul-pi-tag" data-k="Name">-</span><span class="jul-pi-tag" data-k="Id">-</span></div>
+    <div class="jul-pi-headerline"></div>
+    <div class="jul-pi-card">
+      ${row('Distance','Distance','target')}
+      ${row('Vehicle','Vehicle','car')}
+      ${row('Weapon','Weapon','gun')}
+      ${row('Speed','Speed','bolt')}
+    </div>
+    <div class="jul-pi-stats">
+      <div class="jul-pi-card jul-pi-stat">
+        <div class="jul-pi-stathead"><span class="jul-pi-label">${PC_ICON.heart}Health</span><span class="jul-pi-value" data-k="HealthTxt">-</span></div>
+        <div class="jul-pi-bar"><div class="jul-pi-fill health" data-f="health"></div></div>
+      </div>
+      <div class="jul-pi-card jul-pi-stat">
+        <div class="jul-pi-stathead"><span class="jul-pi-label">${PC_ICON.shield}Armor</span><span class="jul-pi-value" data-k="ArmorTxt">-</span></div>
+        <div class="jul-pi-bar"><div class="jul-pi-fill armor" data-f="armor"></div></div>
+      </div>
+    </div>
+    <div class="jul-pi-card jul-pi-small">
+      ${row('Charname','Character Name','user')}
+      ${row('Phone','Phone Number','phone')}
+      ${row('Job','Job','job')}
+    </div>`;
   app.append(c);positionPlayerCard(c);return [c];
 }
 /* Plus de base:'translateY(-50%)' : la carte n'est plus centree verticalement
@@ -1412,26 +1435,25 @@ function renderPlayerCard(){
   const has=x=>x!=null&&x!=='';
   const set=(k,val)=>{const n=q('[data-k="'+k+'"]');if(n)n.textContent=has(val)?String(val):'-'};
   /* Champs lus dans le paquet Lua :
-       name, sid, num, dist, veh, wep, hpN, hpMax, apN   (deja envoyes)
-       character, radio, job, group, speed, title         (optionnels, '-' si absents) */
+       name, sid, num, dist, veh, wep, spd, hpN, hpMax, apN   (deja envoyes)
+       character, job, title                                 (optionnels, '-' si absents) */
   const title=has(d.title)?d.title:((has(d.name)&&has(d.character))?d.name+' x '+d.character:d.name);
-  set('Title',title);
-  set('Player ID',d.sid);
-  set('Character',has(d.character)?d.character:d.name);
-  set('Phone',d.num);
-  set('Radio',d.radio);
-  set('Job',d.job);
-  set('Group',d.group);
+  set('Name',title);
+  set('Id',d.sid);
   set('Distance',(typeof d.dist==='number')?d.dist.toFixed(1)+'m':d.dist);
   set('Vehicle',has(d.veh)?d.veh:'On Foot');
   set('Weapon',has(d.wep)?d.wep:'Unarmed');
+  set('Speed',(typeof d.spd==='number')?d.spd.toFixed(1)+'km/h':d.spd);
+  set('Charname',has(d.character)?d.character:d.name);
+  set('Phone',d.num);
+  set('Job',d.job);
   /* la barre se remplit avec le pourcentage, le chiffre affiche est le brut */
   const hpN=(typeof d.hpN==='number')?d.hpN:null;
   const apN=(typeof d.apN==='number')?d.apN:null;
   const hpMax=(typeof d.hpMax==='number'&&d.hpMax>0)?d.hpMax:100;
-  set('Health',hpN!=null?Math.round(hpN):null);
-  set('Armor',apN!=null?Math.round(apN):null);
-  const fill=(f,pct)=>{const i=q('[data-f="'+f+'f"]');if(i)i.style.setProperty('--v',pct+'%')};
+  set('HealthTxt',hpN!=null?Math.round(hpN)+'%':null);
+  set('ArmorTxt',apN!=null?Math.round(apN)+'%':null);
+  const fill=(f,pct)=>{const i=q('[data-f="'+f+'"]');if(i)i.style.width=pct+'%'};
   fill('health',hpN!=null?clamp(hpN/hpMax*100,0,100):0);
   fill('armor',apN!=null?clamp(apN,0,100):0);
 }

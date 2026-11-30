@@ -135,8 +135,9 @@ html,body,#app{background:transparent!important}
 /* selection : bande teintee de la couleur du menu, avec une BARRE A GAUCHE (ombre interne,
    collee au bord du panneau). Plus de barres en haut ni en bas. */
 .selection-highlight{position:absolute;left:0.15vh;right:0.15vh;height:var(--item-height);box-sizing:border-box;border-radius:0.83vh;
-  background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),0.55) 0%,rgba(var(--mn-acc-rgb),0.2) 55%,rgba(var(--mn-acc-rgb),0) 100%);
-  border:0.12vh solid rgb(var(--mn-acc-rgb));
+  background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),1) 0%,rgba(var(--mn-acc-rgb),0.85) 75%,rgba(var(--mn-acc-rgb),0.45) 100%);
+  border:0.11vh solid rgba(var(--mn-hi-rgb),0.9);
+  box-shadow:0 0 0.5vh 0.05vh rgba(var(--mn-hi-rgb),0.9),0 0 1.4vh 0.2vh rgba(var(--mn-acc-rgb),0.65),inset 0 0 0.6vh rgba(var(--mn-hi-rgb),0.35);
   z-index:0;pointer-events:none;will-change:top;transform:translateZ(0)}
 .menu-item{display:flex;justify-content:space-between;align-items:center;gap:1vh;margin:0 0.65vh;padding:0 0.93vh;height:var(--item-height);box-sizing:border-box;position:relative;z-index:1;cursor:pointer;border:0.1vh solid transparent;border-bottom-color:rgba(255,255,255,0.1);border-radius:0.83vh}
 .menu-item.is-selected{border-bottom-color:transparent}

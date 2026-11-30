@@ -147,6 +147,10 @@ html,body,#app{background:transparent!important}
 .row-veh-icon{flex:none;font-size:1.25vh;line-height:1;color:#c9ccd6}
 .menu-item.is-selected .row-icon{color:#fff}
 .menu-item .name{font-size:1.1vh;color:#f1f2f6;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.risky-badge{display:inline-flex;align-items:center;gap:0.4vh;flex:none;padding:0.18vh 0.6vh;border-radius:0.4vh;
+  background:rgba(28,52,88,0.95);border:0.08vh solid rgba(255,255,255,0.14);
+  font-size:0.95vh;font-weight:800;letter-spacing:0.03em;color:#fff;text-transform:uppercase;white-space:nowrap}
+.risky-badge svg{width:1.05vh;height:1.05vh;flex:none;fill:#ff5a36}
 .slider-val{flex:none;width:3.15vh;text-align:right;color:#6f7280;font-size:1.07vh;font-variant-numeric:tabular-nums}
 .components-container{display:flex;align-items:center;gap:1vh;flex-shrink:0}
 .component{display:flex;align-items:center;gap:1vh}
@@ -160,7 +164,7 @@ html,body,#app{background:transparent!important}
 .toggle-switch{position:relative;display:inline-flex;align-items:center;cursor:pointer;gap:0.5vh}
 .toggle-switch input{position:absolute;opacity:0;width:0;height:0}
 .toggle-track{display:block;width:3.33vh;height:1.85vh;background:#3a3b41;border-radius:0.93vh;position:relative;transition:background 0.18s;box-sizing:border-box}
-.toggle-thumb{position:absolute;top:0.28vh;left:0.28vh;width:1.3vh;height:1.3vh;border-radius:50%;background:#55565d;box-shadow:0 0.1vh 0.3vh rgba(0,0,0,0.35);transition:transform 0.18s cubic-bezier(.3,.8,.3,1),background 0.18s}
+.toggle-thumb{position:absolute;top:0.28vh;left:0.28vh;width:1.3vh;height:1.3vh;border-radius:50%;background:#f2f3f6;box-shadow:0 0.1vh 0.3vh rgba(0,0,0,0.35);transition:transform 0.18s cubic-bezier(.3,.8,.3,1)}
 .toggle-switch input:checked ~ .toggle-track{background:rgb(var(--mn-acc-rgb))}
 .toggle-switch input:checked ~ .toggle-track .toggle-thumb{transform:translateX(1.48vh);background:#fff}
 .toggle-prefix-square{display:inline-flex;align-items:center;justify-content:center;width:1.75vh;height:1.75vh;border:0.14vh solid rgba(255,255,255,0.85);border-radius:0.24vh;box-sizing:border-box;flex:none;color:#fff;font-size:1.05vh;font-weight:700;line-height:1}
@@ -718,7 +722,7 @@ const B={cur:0,menu:[],tabs:['Main Menu'],tab:0,crumb:[],top:'23vh',left:'6.25vh
   trackH:0,thumbTop:0,thumbH:24,over:false,hlTop:0,lock:null,rows:[],slot:{g:0}};
 const live=()=>B.root&&B.root.isConnected;
 const types=o=>Array.isArray(o.type)?o.type:[o.type];
-const sig=o=>o.type=='divider'?'d':types(o).join(',')+(o.icon?'|i':'');
+const sig=o=>o.type=='divider'?'d':types(o).join(',')+(o.icon?'|i':'')+(o.badge?'|r':'');
 
 /* Aucun contenu par defaut en bas a gauche. Un logo n'apparait que si une URL
    est donnee (FOOTER_LOGO_URL dans menu.lua) : mix-blend-mode:screen est pose
@@ -846,6 +850,7 @@ function mkRow(o){
   if(o.type=='divider'){const d=$('div','separator-container');d.append($('div','separator-bar'),$('div','separator-text'),$('div','separator-bar'));return d}
   const r=$('div','menu-item'),lab=$('div','item-label'),cc=$('div','components-container');
   lab.append($('span','name'));if(o.icon)lab.prepend($('i','ph '+o.icon+' row-icon'));
+  if(o.badge){const bd=$('span','risky-badge');bd.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm0 6 7.5 11h-15L12 8zm-.9 3v4h1.8v-4h-1.8zm0 5v1.6h1.8V16h-1.8z"/></svg><span></span>';bd.querySelector('span').textContent=String(o.badge);lab.append(bd)}
   types(o).forEach(t=>{
     if(t==='submenu')cc.append(comp('<span class="caret-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>'));
     else if(t==='action')cc.append(comp('<span class="caret-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>'));
@@ -870,6 +875,7 @@ function patchRow(r,o,i){
   if(o.type=='divider'){r.children[1].textContent=o.label??'';return}
   r.classList.toggle('is-selected',B.cur===i);
   const nm=r.querySelector('.name');nm.textContent=o.label??'';const ic=r.querySelector('.row-icon');if(ic&&o.icon)ic.className='ph '+o.icon+' row-icon';
+  const bd=r.querySelector('.risky-badge span');if(bd&&o.badge)bd.textContent=String(o.badge);
   const sv=r.querySelector('.slider-val');if(sv)sv.textContent=o.value??'';
   const cb=r.querySelector('input[type=checkbox]');if(cb)cb.checked=!!o.checked;
   const vi=r.querySelector('.row-veh-icon');if(vi)vi.style.display=o.inVeh?'':'none';

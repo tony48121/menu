@@ -1862,11 +1862,15 @@ if(location.protocol==='file:'){
   }
 
   // ---------- Glisser (carré, teinte, alpha) ----------
+  // Note : le NUI CEF de FiveM ne delivre pas toujours les Pointer Events
+  // de facon fiable (setPointerCapture pouvait lever et couper le handler
+  // avant le premier move -> clic sans aucun effet). On glisse en souris
+  // pure (mousedown + mousemove/mouseup sur document), universellement
+  // supporte par CEF.
   function drag(el, onMove) {
-    el.addEventListener('pointerdown', (e) => {
+    el.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      el.setPointerCapture(e.pointerId);
 
       const move = (ev) => {
         const r = el.getBoundingClientRect();
@@ -1874,15 +1878,13 @@ if(location.protocol==='file:'){
         commit();
       };
       const up = () => {
-        el.removeEventListener('pointermove', move);
-        el.removeEventListener('pointerup', up);
-        el.removeEventListener('pointercancel', up);
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
       };
 
       move(e);
-      el.addEventListener('pointermove', move);
-      el.addEventListener('pointerup', up);
-      el.addEventListener('pointercancel', up);
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
       e.preventDefault();
     });
   }

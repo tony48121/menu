@@ -1109,13 +1109,12 @@ function renderKeybinds(rows){
 
 /* ---------- panneau Spectators (setSpectators) ----------
    rows = { {name, distance} } ; distance : texte ("215m") ou nombre (metres). */
+function hideSpectators(){
+  if(SP.el){SP.el.remove();SP.el=null}
+  syncNotifyTop();
+}
 function renderSpectators(rows){
   rows=Array.isArray(rows)?rows.filter(r=>r&&r.name!=null):[];
-  if(!rows.length){
-    if(SP.el){SP.el.remove();SP.el=null}
-    syncNotifyTop();
-    return;
-  }
   if(!SP.el){SP.el=$('div','sp-hud');app.append(SP.el)}
   const head=$('div','sp-hud-head');
   head.innerHTML='<svg class="sp-hud-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1597,6 +1596,7 @@ addEventListener('message',e=>{
     case 'key':onKey(d.key);break;
     case 'setKeybinds':renderKeybinds(d.rows);break;
     case 'setSpectators':renderSpectators(d.rows||d.spectators);break;
+    case 'hideSpectators':hideSpectators();break;
     case 'showLoading':showLoading(d);break;
     case 'loadingProgress':loadingProgress(d);break;
     case 'hideLoading':hideLoading();break;

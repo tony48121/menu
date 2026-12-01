@@ -1124,7 +1124,6 @@ function renderSpectators(rows){
   list.append(...rows.map(r=>{
     const row=$('div','sp-hud-row');
     const who=$('div','sp-hud-who');
-    who.innerHTML='<svg class="sp-hud-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 13h6v9h6v-9h6z"/></svg>';
     who.append($('span','sp-hud-name',String(r.name)));
     const dist=(typeof r.distance==='number')?Math.round(r.distance)+'m':(r.distance==null?'':String(r.distance));
     row.append(who,$('span','sp-hud-dist',dist));

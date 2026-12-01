@@ -2032,7 +2032,12 @@ if(location.protocol==='file:'){
   }
 
   window.addEventListener('message', (e) => {
-    const d = e.data || {};
+    let d = e.data || {};
+    /* Lapsus envoie une chaine JSON (voir le pont principal plus haut) ;
+       sans ce parse, d.action valait toujours undefined sur une string
+       et le picker ne recevait jamais openColorPicker/closeColorPicker. */
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (_) { return; } }
+    if (!d || typeof d !== 'object') return;
     if (d.action === 'openColorPicker')          { window.__cpData = d; applyColor(d.color); show(); }
     else if (d.action === 'closeColorPicker')    { hide(); }
     else if (d.action === 'setColorPicker') { applyColor(d.color); }

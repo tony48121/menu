@@ -68,14 +68,14 @@ html,body,#app{background:transparent!important}
    .menu-root ne dessine plus rien lui-meme : il ne fait que les empiler. */
 .menu-root{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;color:#f1f2f6;position:fixed;width:36.5vh;z-index:1000;display:flex;flex-direction:column;gap:0}
 .menu-head,.menu-card{position:relative;overflow:hidden;background:rgba(0,0,0,0.75);border:0.1vh solid rgba(255,255,255,0.12)}
-.menu-head{background:#000;border-top-color:rgb(var(--mn-acc-rgb));border-top-width:0.25vh}
-.menu-head{border-radius:0.42vh 0.42vh 0.42vh 0.42vh}
+.menu-head{background:#000;border-top:0 !important}
+.menu-head{border-radius:0 0 0.42vh 0.42vh}
 .menu-card{margin-top:0.4vh;margin-bottom:0.4vh;border-radius:0.42vh;border-bottom-color:transparent;background:rgba(var(--mn-card-lum,50),var(--mn-card-lum,50),var(--mn-card-lum,50),var(--mn-card-alpha,0.88))}
 .menu-card-bg{position:absolute;top:-8%;left:-8%;right:-8%;bottom:-8%;width:116%;height:116%;z-index:0;pointer-events:none;object-fit:cover;filter:blur(2.6vh) saturate(1.1) brightness(0.78);opacity:0;transition:opacity 0.3s ease}
 .menu-card-bg.is-set{opacity:1}
 
 /* ---------- banniere chromee "JUL MENU" (une image peut la remplacer via setBanner) ---------- */
-.menu-banner{position:relative;height:var(--banner-height);overflow:hidden;border-radius:0.42vh 0.42vh 0 0;background:#050506}
+.menu-banner{position:relative;height:var(--banner-height);overflow:hidden;border-radius:0;background:#050506}
 .menu-banner img{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;display:block}
 .b-chrome{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(112deg,transparent 0 34%,rgba(255,255,255,.10) 44%,rgba(255,255,255,.55) 49%,rgba(255,255,255,.06) 55%,transparent 64%),linear-gradient(135deg,#050506 0%,#17181c 45%,#2a2c33 62%,#0a0a0c 100%)}
@@ -191,7 +191,7 @@ html,body,#app{background:transparent!important}
 /* ---------- pied : nom | logo | compteur ---------- */
 /* Barre detachee : presque pleine (noir), meme contour et meme rayon que la carte,
    un espace de 0.5vh au-dessus (gap de .menu-root). Rien ne la relie a la liste. */
-.menu-footer{background:linear-gradient(to bottom,rgb(var(--mn-acc-rgb)) 0%,color-mix(in srgb,rgb(var(--mn-acc-rgb)) 70%,#060608) 12%,color-mix(in srgb,rgb(var(--mn-acc-rgb)) 40%,#060608) 23%,color-mix(in srgb,rgb(var(--mn-acc-rgb)) 15%,#060608) 33%,#060608 42%,#060608 100%) !important;background-repeat:no-repeat;background-size:100% 100%;/* hauteur 3.4vh (avant 4.4vh) */display:grid;grid-template-columns:1fr 1fr;align-items:center;height:2.58vh;box-sizing:border-box;padding:0 1.3vh;border:0.1vh solid rgba(255,255,255,0.12);border-bottom-color:#060608;border-bottom-width:0.25vh;border-radius:0.42vh;overflow:hidden}
+.menu-footer{background-image:linear-gradient(to bottom,rgba(var(--mn-acc-rgb),1) 0%,rgba(var(--mn-acc-rgb),0.70) 12%,rgba(var(--mn-acc-rgb),0.40) 23%,rgba(var(--mn-acc-rgb),0.15) 33%,rgba(var(--mn-acc-rgb),0) 42%,rgba(var(--mn-acc-rgb),0) 100%) !important;background-color:#060608 !important;background-repeat:no-repeat;background-size:100% 100%;/* hauteur reduite a la demande (avant 2.58vh) */display:grid;grid-template-columns:1fr 1fr;align-items:center;height:1.9vh;box-sizing:border-box;padding:0 1.3vh;border:0.1vh solid rgba(255,255,255,0.12);border-top-color:transparent;border-bottom-color:transparent;box-shadow:inset 0 -0.25vh 0 0 #060608;border-radius:0.42vh;overflow:hidden}
 .footer-who{display:flex;align-items:center;gap:0.7vh;min-width:0}
 /* Logo image optionnel (FOOTER_LOGO_URL / setFooterLogo) : "screen" rend le noir transparent. */
 .footer-logo{display:flex;align-items:center;height:100%}
@@ -391,6 +391,9 @@ ul{list-style-type:disc}
    Les ombres portees noires sont supprimees : rien ne doit apparaitre derriere le menu. */
 [data-edge="all"] .menu-head,[data-edge="all"] .menu-card,[data-edge="all"] .menu-footer{border-color:rgb(var(--mn-acc-rgb));border-width:0.3vh}
 [data-edge="off"] .menu-head,[data-edge="off"] .menu-card,[data-edge="off"] .menu-footer{border-right:0.1vh solid rgba(255,255,255,0.08)}
+/* Le pied n'a JAMAIS de bordure en haut : sinon, avec le contour "all",
+   une barre epaisse couleur-menu apparait juste au-dessus du degrade. */
+.menu-footer{border-top:0 !important}
 /* ===== Ecarts avec les captures du menu a 4 couleurs ===== */
 /* valeurs "< x >" pour les listes : item.arrows = true (sinon "- x -") */
 .scroll-value.arrows .arrow{font-size:0;opacity:1}

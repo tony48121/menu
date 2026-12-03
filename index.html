@@ -69,13 +69,13 @@ html,body,#app{background:transparent!important}
 .menu-root{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;color:#f1f2f6;position:fixed;width:36.5vh;z-index:1000;display:flex;flex-direction:column;gap:0}
 .menu-head,.menu-card{position:relative;overflow:hidden;background:rgba(0,0,0,0.75);border:0.1vh solid rgba(255,255,255,0.12)}
 .menu-head{background:#000}
-.menu-head{border-radius:1.1vh 1.1vh 0 0;border-bottom:none}
-.menu-card{border-radius:0;border-top:none;border-bottom:none;background:rgba(var(--mn-card-lum,50),var(--mn-card-lum,50),var(--mn-card-lum,50),var(--mn-card-alpha,0.88))}
+.menu-head{border-radius:0.42vh 0.42vh 0.42vh 0.42vh}
+.menu-card{margin-top:0.4vh;margin-bottom:0.4vh;border-radius:0.42vh;border-bottom-color:transparent;background:rgba(var(--mn-card-lum,50),var(--mn-card-lum,50),var(--mn-card-lum,50),var(--mn-card-alpha,0.88))}
 .menu-card-bg{position:absolute;top:-8%;left:-8%;right:-8%;bottom:-8%;width:116%;height:116%;z-index:0;pointer-events:none;object-fit:cover;filter:blur(2.6vh) saturate(1.1) brightness(0.78);opacity:0;transition:opacity 0.3s ease}
 .menu-card-bg.is-set{opacity:1}
 
 /* ---------- banniere chromee "JUL MENU" (une image peut la remplacer via setBanner) ---------- */
-.menu-banner{position:relative;height:var(--banner-height);overflow:hidden;border-radius:1vh 1vh 0 0;background:#050506}
+.menu-banner{position:relative;height:var(--banner-height);overflow:hidden;border-radius:0.42vh 0.42vh 0 0;background:#050506}
 .menu-banner img{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;display:block}
 .b-chrome{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(112deg,transparent 0 34%,rgba(255,255,255,.10) 44%,rgba(255,255,255,.55) 49%,rgba(255,255,255,.06) 55%,transparent 64%),linear-gradient(135deg,#050506 0%,#17181c 45%,#2a2c33 62%,#0a0a0c 100%)}
@@ -97,11 +97,8 @@ html,body,#app{background:transparent!important}
    Avec 7 onglets (categories), les libelles depassent leur cellule et se
    collent les uns aux autres : cellules EGALES (flex:1 1 0 + min-width:0),
    marge interne, et fitTabs() reduit la police (en vh) si un libelle deborde. */
-.menu-tabs{display:flex;height:var(--tabs-height);box-sizing:border-box;background:#060608;overflow:hidden;font-size:0.8vh}
+.menu-tabs{display:flex;height:var(--tabs-height);box-sizing:border-box;background:#060608;overflow:hidden;font-size:0.8vh;border-radius:0 0 0.42vh 0.42vh}
 .menu-tabs-bar{height:0.35vh;background:rgb(var(--mn-acc-rgb))}
-.menu-foot-bar{position:relative;height:0.4vh;background:#060608;overflow:hidden}
-.menu-foot-bar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:200%;background:repeating-linear-gradient(90deg,#060608 0%,#060608 9%,rgba(var(--mn-acc-rgb),0.7) 17%,rgba(var(--mn-acc-rgb),0.7) 33%,#060608 41%,#060608 50%);animation:julBarSweep 2s linear infinite}
-@keyframes julBarSweep{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .tab-item{flex:1 1 0;min-width:0;padding:0 .3vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;position:relative;font-size:inherit;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;color:#5d6070;user-select:none;cursor:pointer;transition:color 0.15s,background 0.15s;background:transparent}
 .tab-item:hover{color:#c9ccd6}
 /* titre seul ("Main Menu", nom de sous-menu, "Freecam") : EXACTEMENT la couleur de l'onglet actif
@@ -134,12 +131,13 @@ html,body,#app{background:transparent!important}
 .menu-empty-sub,.menu-empty-hint{font-size:1vh;font-weight:500;line-height:1.5;color:rgba(255,255,255,0.8)}
 /* selection : bande teintee de la couleur du menu, avec une BARRE A GAUCHE (ombre interne,
    collee au bord du panneau). Plus de barres en haut ni en bas. */
-.selection-highlight{position:absolute;left:0.15vh;right:0.15vh;height:var(--item-height);box-sizing:border-box;border-radius:0.35vh;
+.selection-highlight{position:absolute;left:0.15vh;right:0.15vh;height:var(--item-height);box-sizing:border-box;border-radius:0.42vh;
   background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),0.85) 0%,rgba(var(--mn-acc-rgb),0.8) 80%,rgba(var(--mn-acc-rgb),0.42) 100%);
   border:0.1vh solid rgba(var(--mn-hi-rgb),0.8);
   box-shadow:0 0 0.3vh 0.03vh rgba(var(--mn-hi-rgb),0.55),0 0 0.8vh 0.12vh rgba(var(--mn-acc-rgb),0.4);
   z-index:0;pointer-events:none;will-change:top;transform:translateZ(0)}
-.menu-item{display:flex;justify-content:space-between;align-items:center;gap:1vh;margin:0 0.65vh;padding:0 0.93vh;height:var(--item-height);box-sizing:border-box;position:relative;z-index:1;cursor:pointer;border:0.1vh solid transparent;border-bottom-color:rgba(255,255,255,0.1);border-radius:0.83vh}
+.menu-item{display:flex;justify-content:space-between;align-items:center;gap:1vh;margin:0 0.65vh;padding:0 0.93vh;height:var(--item-height);box-sizing:border-box;position:relative;z-index:1;cursor:pointer;border:0.1vh solid transparent;border-bottom-color:rgba(255,255,255,0.1);border-radius:0.42vh}
+.menu-item:last-child{border-bottom-color:transparent}
 .menu-item.is-selected{border-bottom-color:transparent}
 .item-label{display:flex;align-items:center;gap:1vh;min-width:0;flex:1}
 /* icones a gauche (le Lua envoie item.icon, ex. "ph-user") */
@@ -193,7 +191,7 @@ html,body,#app{background:transparent!important}
 /* ---------- pied : nom | logo | compteur ---------- */
 /* Barre detachee : presque pleine (noir), meme contour et meme rayon que la carte,
    un espace de 0.5vh au-dessus (gap de .menu-root). Rien ne la relie a la liste. */
-.menu-footer{background:#060608;/* hauteur 3.4vh (avant 4.4vh) */display:grid;grid-template-columns:1fr 1fr;align-items:center;height:2.58vh;box-sizing:border-box;padding:0 1.3vh;border:0.1vh solid rgba(255,255,255,0.12);border-top:none;border-radius:0 0 1vh 1vh;overflow:hidden;box-shadow:0 0.4vh 1.2vh rgba(0,0,0,0.35)}
+.menu-footer{background:linear-gradient(to bottom,rgb(var(--mn-acc-rgb)) 0%,color-mix(in srgb,rgb(var(--mn-acc-rgb)) 70%,#060608) 12%,color-mix(in srgb,rgb(var(--mn-acc-rgb)) 40%,#060608) 23%,color-mix(in srgb,rgb(var(--mn-acc-rgb)) 15%,#060608) 33%,#060608 42%,#060608 100%) !important;background-repeat:no-repeat;background-size:100% 100%;/* hauteur 3.4vh (avant 4.4vh) */display:grid;grid-template-columns:1fr 1fr;align-items:center;height:2.58vh;box-sizing:border-box;padding:0 1.3vh;border:0.1vh solid rgba(255,255,255,0.12);border-radius:0.42vh;overflow:hidden}
 .footer-who{display:flex;align-items:center;gap:0.7vh;min-width:0}
 /* Logo image optionnel (FOOTER_LOGO_URL / setFooterLogo) : "screen" rend le noir transparent. */
 .footer-logo{display:flex;align-items:center;height:100%}
@@ -760,8 +758,7 @@ function buildMenu(){
   const tabsBar=$('div','menu-tabs-bar');
   const head=$('div','menu-head');head.append(ban,crumb,tabsBar,tabs);
   const card=$('div','menu-card');card.append(body);
-  const footBar=$('div','menu-foot-bar');
-  r.append(head,card,sb,footBar,foot);app.append(r);
+  r.append(head,card,sb,foot);app.append(r);
   Object.assign(B,{root:r,img,crumbEl:crumb,tabsEl:tabs,sb,trackEl:trk,thumb,list,hl,cnt,logoEl:logo,brandEl:brand,rows:[],arrowPx:0});
   renderTabs();renderCrumb();applyBar();applyBannerOffset();
   return [r];

@@ -348,9 +348,10 @@ body,main{all:unset;display:block}
 /* ---------- freecam ---------- */
 .hovering-text-wrap{position:fixed;bottom:7.5vh;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;outline:none;min-width:18.52vh;font-family:var(--font)}
 .hovering-text-list{list-style:none;margin:0;padding:0;text-align:center;pointer-events:none;user-select:none;max-height:calc(var(--fc-visible,9) * (1.3vh * 1.3 + 0.37vh));overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;display:flex;flex-direction:column;align-items:center;scroll-behavior:smooth}
-.hovering-text-item{padding:0.185vh 0;font-size:1.3vh;line-height:1.3;transition:transform 0.22s cubic-bezier(.2,.9,.2,1),color 0.22s cubic-bezier(.2,.9,.2,1),letter-spacing 0.22s;transform-origin:center;white-space:nowrap;min-width:27.78vh}
-.hovering-text-inactive{color:rgba(255,255,255,0.45);font-weight:500;transform:scale(0.98);letter-spacing:0}
-.hovering-text-selected{transform:scale(1.05);font-weight:800;letter-spacing:0.015vh;color:#fff}
+.hovering-text-item{padding:0.185vh 0;font-size:1.3vh;line-height:1.3;transition:transform 0.22s cubic-bezier(.2,.9,.2,1),color 0.22s cubic-bezier(.2,.9,.2,1),letter-spacing 0.22s;transform-origin:center;white-space:nowrap;min-width:27.78vh;text-shadow:0 0.15vh 0.4vh rgba(0,0,0,0.9)}
+.hovering-text-inactive{color:rgba(255,255,255,0.55);font-weight:500;transform:scale(0.72);letter-spacing:0}
+.hovering-text-selected{transform:scale(1.55);font-weight:800;letter-spacing:0.015vh;color:#fff}
+.hovering-text-count{margin-top:0.3vh;font-size:1.1vh;font-weight:600;color:rgba(255,255,255,0.75);text-shadow:0 0.15vh 0.4vh rgba(0,0,0,0.9);letter-spacing:0.02em}
 li{display:list-item;text-align:-webkit-match-parent}
 ul{list-style-type:disc}
 
@@ -1317,8 +1318,8 @@ function crossUI(show){present(X.slot,!!show,buildCross,planCross)}
 /* ================= FREECAM ================= */
 const F={h:0,w:0,v:0,wl:['WEAPON_TRANQUILIZER'],vl:['Dump'],opts:[],slot:{g:0}};
 function buildFreecam(){
-  const wrap=$('div','hovering-text-wrap'),ul=$('ul','hovering-text-list');
-  ul.style.webkitMaskImage='linear-gradient(transparent 0%, black 0%, black 95%, transparent 100%)';wrap.append(ul);
+  const wrap=$('div','hovering-text-wrap'),ul=$('ul','hovering-text-list'),cnt=$('div','hovering-text-count');
+  ul.style.webkitMaskImage='linear-gradient(transparent 0%, black 0%, black 95%, transparent 100%)';wrap.append(ul,cnt);
   const cr=$('div');cr.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:0.9259vh;height:0.9259vh;pointer-events:none;z-index:10000;display:block';
   const h=$('div'),v=$('div');
   h.style.cssText='position:absolute;top:50%;left:0;width:100%;height:0.185vh;background-color:white;transform:translateY(-50%)';
@@ -1328,7 +1329,8 @@ function buildFreecam(){
 const planFreecam=(e,out)=>[tr(e[0],{kind:'fly',y:8,dur:350,base:'translateX(-50%)'},out),tr(e[1],{kind:'fade',dur:350},out)];
 function renderFreecam(){
   const e=F.slot.els;if(!e)return;
-  const ul=e[0].firstChild;
+  const ul=e[0].firstChild,cnt=e[0].children[1];
+  if(cnt)cnt.textContent=F.opts.length?('['+(F.h+1)+'/'+F.opts.length+']'):'';
   F.opts.forEach((o,i)=>{
     let li=ul.children[i];if(!li){li=$('li');ul.append(li)}
     const sel=i===F.h;

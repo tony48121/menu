@@ -1588,7 +1588,17 @@ addEventListener('message',e=>{
   if(!d||typeof d!=='object')return;
   switch(d.action){
     /* ---- actions envoyees par menu.lua (pont interface <-> menu) ---- */
-    case 'open':showMenu();break;
+    case 'open':
+      showMenu();
+      /* Marqueur de version, visible SANS rien cliquer : si tu ne vois pas
+         ce toast a chaque ouverture du menu, ton client charge encore
+         l'ancien fichier -- aucune action de ta part dans le menu ne peut
+         le faire apparaitre autrement. */
+      if(!window.__julUiMark){
+        window.__julUiMark=true;
+        setTimeout(()=>notify('JuL UI','build drag-v3 chargee',2000,'info'),400);
+      }
+      break;
     case 'showWarpKeyCapture':warpKeyCaptureUI(true,d.label||d.key||'?', d.title||'Touche');break;
     case 'hideWarpKeyCapture':warpKeyCaptureUI(false);break;
     case 'close':hideMenuNow();break;
@@ -1730,7 +1740,7 @@ addEventListener('message',e=>{
    picker (CEF ne delivre pas les Pointer Events de facon fiable). Position
    en vh (comme setMenuPos / les sliders Position X/Y), et renvoyee au Lua
    via 'menuMoved' une fois le clic relache pour qu'elle persiste. */
-console.log('[JuL menu] drag-design-mode v2 charge');
+console.log('[JuL menu] drag-design-mode v3 charge');
 (function(){
   let dragging=false,startX=0,startY=0,startLeftVh=0,startTopVh=0;
   const vh=()=>window.innerHeight/100;
@@ -1743,11 +1753,16 @@ console.log('[JuL menu] drag-design-mode v2 charge');
       return;
     }
     if(!live())return;
-    if(!B.root.contains(e.target))return;
+    /* Verification GEOMETRIQUE (rect) plutot que B.root.contains(e.target) :
+       si un calque transparent (notif, hud) se retrouve au-dessus du menu a
+       cet endroit precis, contains() le refuserait a tort alors que le clic
+       est bien visuellement sur le menu. Le rect ne se trompe jamais. */
+    const mr=B.root.getBoundingClientRect();
+    if(e.clientX<mr.left||e.clientX>mr.right||e.clientY<mr.top||e.clientY>mr.bottom)return;
     dragging=true;
     startX=e.clientX;startY=e.clientY;
     startLeftVh=parseVh(B.left);startTopVh=parseVh(B.top);
-    notify('Drag','Menu saisi (v2)',1200,'info');
+    notify('Drag','Menu saisi (v3)',1200,'info');
     e.preventDefault();
   },true); /* capture : passe AVANT qu'un item du menu (bouton, slider,
               checkbox) puisse stopPropagation() le mousedown et nous

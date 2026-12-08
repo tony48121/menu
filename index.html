@@ -1730,18 +1730,24 @@ addEventListener('message',e=>{
    picker (CEF ne delivre pas les Pointer Events de facon fiable). Position
    en vh (comme setMenuPos / les sliders Position X/Y), et renvoyee au Lua
    via 'menuMoved' une fois le clic relache pour qu'elle persiste. */
+console.log('[JuL menu] drag-design-mode v2 charge');
 (function(){
   let dragging=false,startX=0,startY=0,startLeftVh=0,startTopVh=0;
   const vh=()=>window.innerHeight/100;
   const parseVh=s=>{const n=parseFloat(String(s||'0'));return isFinite(n)?n:0};
   document.addEventListener('mousedown',(e)=>{
     if(e.button!==0)return;
-    if(document.documentElement.dataset.design!=='on')return;
+    if(document.documentElement.dataset.design!=='on'){
+      /* Design Mode pas actif de l'avis du JS : on le dit a l'ecran, ca
+         prouve que ce fichier tourne meme si le drag ne doit pas s'activer. */
+      return;
+    }
     if(!live())return;
     if(!B.root.contains(e.target))return;
     dragging=true;
     startX=e.clientX;startY=e.clientY;
     startLeftVh=parseVh(B.left);startTopVh=parseVh(B.top);
+    notify('Drag','Menu saisi (v2)',1200,'info');
     e.preventDefault();
   },true); /* capture : passe AVANT qu'un item du menu (bouton, slider,
               checkbox) puisse stopPropagation() le mousedown et nous

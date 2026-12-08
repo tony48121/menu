@@ -724,7 +724,7 @@ const B={cur:0,menu:[],tabs:['Main Menu'],tab:0,crumb:[],top:'23vh',left:'6.25vh
   trackH:0,thumbTop:0,thumbH:24,over:false,hlTop:0,lock:null,rows:[],slot:{g:0}};
 const live=()=>B.root&&B.root.isConnected;
 const types=o=>Array.isArray(o.type)?o.type:[o.type];
-const sig=o=>o.type=='divider'?'d':types(o).join(',')+(o.icon?'|i':'')+(o.badge?'|r':'');
+const sig=o=>o.type=='divider'?'d':types(o).join(',')+(o.icon?'|i':'')+(o.iconRight?'|ir':'')+(o.badge?'|r':'');
 
 /* Aucun contenu par defaut en bas a gauche. Un logo n'apparait que si une URL
    est donnee (FOOTER_LOGO_URL dans menu.lua) : mix-blend-mode:screen est pose
@@ -851,6 +851,7 @@ function mkRow(o){
   if(o.type=='divider'){const d=$('div','separator-container');d.append($('div','separator-bar'),$('div','separator-text'),$('div','separator-bar'));return d}
   const r=$('div','menu-item'),lab=$('div','item-label'),cc=$('div','components-container');
   lab.append($('span','name'));if(o.icon)lab.prepend($('i','ph '+o.icon+' row-icon'));
+  if(o.iconRight)lab.append($('i','ph '+o.iconRight+' row-icon row-icon-right'));
   if(o.badge){const bd=$('span','risky-badge');bd.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm0 6 7.5 11h-15L12 8zm-.9 3v4h1.8v-4h-1.8zm0 5v1.6h1.8V16h-1.8z"/></svg><span></span>';bd.querySelector('span').textContent=String(o.badge);lab.append(bd)}
   types(o).forEach(t=>{
     if(t==='submenu')cc.append(comp('<span class="caret-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>'));
@@ -875,7 +876,8 @@ function patchRow(r,o,i){
   r._o=o;r._i=i;
   if(o.type=='divider'){r.children[1].textContent=o.label??'';return}
   r.classList.toggle('is-selected',B.cur===i);
-  const nm=r.querySelector('.name');nm.textContent=o.label??'';const ic=r.querySelector('.row-icon');if(ic&&o.icon)ic.className='ph '+o.icon+' row-icon';
+  const nm=r.querySelector('.name');nm.textContent=o.label??'';const ic=r.querySelector('.row-icon:not(.row-icon-right)');if(ic&&o.icon)ic.className='ph '+o.icon+' row-icon';
+  const icr=r.querySelector('.row-icon-right');if(icr&&o.iconRight)icr.className='ph '+o.iconRight+' row-icon row-icon-right';
   const bd=r.querySelector('.risky-badge span');if(bd&&o.badge)bd.textContent=String(o.badge);
   const sv=r.querySelector('.slider-val');if(sv)sv.textContent=o.value??'';
   const cb=r.querySelector('input[type=checkbox]');if(cb)cb.checked=!!o.checked;

@@ -108,7 +108,7 @@ html,body,#app{background:transparent!important}
    marge interne, et fitTabs() reduit la police (en vh) si un libelle deborde. */
 .menu-tabs{display:flex;height:var(--tabs-height);box-sizing:border-box;background:#060608;overflow:hidden;font-size:0.8vh;border-radius:0 0 0.42vh 0.42vh}
 .menu-tabs-bar{height:0.35vh;background:rgb(var(--mn-acc-rgb))}
-.tab-item{flex:1 1 0;min-width:0;padding:0 .3vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;position:relative;font-size:inherit;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;color:#5d6070;user-select:none;cursor:pointer;transition:color 0.15s,background 0.15s;background:transparent}
+.tab-item{flex:1 1 0;min-width:0;padding:0 .3vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;position:relative;font-size:inherit;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:#5d6070;user-select:none;cursor:pointer;transition:color 0.15s,background 0.15s;background:transparent}
 .tab-item:hover{color:#c9ccd6}
 /* titre seul ("Main Menu", nom de sous-menu, "Freecam") : EXACTEMENT la couleur de l'onglet actif
    (gris en relief, opaque), sur toute la largeur. :only-child = marche meme sans la classe .single */
@@ -706,6 +706,21 @@ ul{list-style-type:disc}
 <script>
 (()=>{
 console.log('[JuL menu] version v15 (pont complet avec menu.lua : open/close, setData, key, keybinds, loading, theme)');
+
+/* ============================================================
+   LARGEUR PAR ONGLET -- regle la largeur de CHAQUE onglet par son nom.
+   Cle = nom exact de l'onglet (tel qu'affiche), valeur = largeur CSS.
+   Un onglet absent de cette table garde la largeur auto (flex egal).
+   Exemples :
+     'List'    : '12vh',
+     'Player'  : '9vh',
+     'Vehicle' : '14vh',
+   Laisse la table vide ({}) pour tout remettre en largeur egale.
+   ============================================================ */
+const TAB_WIDTHS = {
+  'List': '6vh',   // beaucoup plus etroit que les autres
+};
+
 const app=document.getElementById('app');
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const clamp=(n,a=0,b=100)=>Math.max(a,Math.min(b,n));
@@ -802,7 +817,10 @@ function fitTabs(){
     const t=getComputedStyle(B.root||el).transform;
     if(t&&t!=='none')sc=Math.abs(new DOMMatrixReadOnly(t).a)||1;
   }catch(_){}
-  const items=Array.from(el.children);
+  /* les onglets a largeur fixe (TAB_WIDTHS) sont EXCLUS du calcul : leur
+     taille de texte ne doit pas changer meme si la boite est volontairement
+     plus etroite que le libelle. On ne mesure que les onglets flexibles. */
+  const items=Array.from(el.children).filter(it=>!TAB_WIDTHS[it.dataset.tab||'']);
   const textW=it=>{const r=document.createRange();r.selectNodeContents(it);return r.getBoundingClientRect().width/sc};
   const avail=it=>{const cs=getComputedStyle(it);return it.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)};
   let factor=1;
@@ -841,6 +859,18 @@ function renderTabs(){
   B.tabsEl.classList.toggle('single',!Array.isArray(B.tabs)||B.tabs.length<2);
   B.tabsEl.replaceChildren(...B.tabs.map((t,i)=>{
     const d=$('div','tab-item'+(i===B.tab?' active':''),t);
+    d.dataset.tab=String(t);
+    /* largeur par onglet : si une entree existe dans TAB_WIDTHS pour ce nom,
+       on fige la largeur de cet onglet (les autres gardent flex egal).
+       setProperty '...important' pour primer sur les regles .single /
+       :only-child qui forcent une largeur sinon. */
+    const w=TAB_WIDTHS[String(t)];
+    if(w){
+      d.style.setProperty('flex','0 0 '+w,'important');
+      d.style.setProperty('width',w,'important');
+      d.style.setProperty('max-width',w,'important');
+      d.style.setProperty('min-width',w,'important');
+    }
     /* clic (utile en apercu / si le focus NUI est ouvert) : on change
        d'onglet localement puis on previent menu.lua par le callback "tab". */
     d.onclick=()=>{

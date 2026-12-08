@@ -70,7 +70,7 @@ html,body,#app{background:transparent!important}
 .menu-head,.menu-card{position:relative;overflow:hidden;background:rgba(0,0,0,0.75);border:0.1vh solid rgba(255,255,255,0.12)}
 .menu-head{background:#000;border-top:0 !important}
 .menu-head{border-radius:0 0 0.42vh 0.42vh}
-.menu-card{margin-top:0.4vh;margin-bottom:0.4vh;border-radius:0.42vh;border-bottom-color:transparent;background:rgba(var(--mn-card-lum,50),var(--mn-card-lum,50),var(--mn-card-lum,50),var(--mn-card-alpha,0.88))}
+.menu-card{margin-top:0.4vh;margin-bottom:0;border-radius:0.42vh 0.42vh 0 0;border-bottom-color:transparent;background:rgba(var(--mn-card-lum,50),var(--mn-card-lum,50),var(--mn-card-lum,50),var(--mn-card-alpha,0.88))}
 .menu-card-bg{position:absolute;top:-8%;left:-8%;right:-8%;bottom:-8%;width:116%;height:116%;z-index:0;pointer-events:none;object-fit:cover;filter:blur(2.6vh) saturate(1.1) brightness(0.78);opacity:0;transition:opacity 0.3s ease}
 .menu-card-bg.is-set{opacity:1}
 
@@ -142,7 +142,6 @@ html,body,#app{background:transparent!important}
 .item-label{display:flex;align-items:center;gap:1vh;min-width:0;flex:1}
 /* icones a gauche (le Lua envoie item.icon, ex. "ph-user") */
 .row-icon{display:inline-block;flex:none;width:1.38vh;font-size:1.38vh;line-height:1;text-align:center;color:#c9ccd6}
-.row-icon svg{width:1.38vh;height:1.38vh;display:block;fill:currentColor}
 .row-veh-icon{flex:none;font-size:1.25vh;line-height:1;color:#c9ccd6}
 .menu-item.is-selected .row-icon{color:#fff}
 .menu-item .name{font-size:1.1vh;color:#f1f2f6;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -166,6 +165,7 @@ html,body,#app{background:transparent!important}
 .toggle-thumb{position:absolute;top:0.28vh;left:0.28vh;width:1.3vh;height:1.3vh;border-radius:50%;background:#f2f3f6;box-shadow:0 0.1vh 0.3vh rgba(0,0,0,0.35);transition:transform 0.18s cubic-bezier(.3,.8,.3,1)}
 .toggle-switch input:checked ~ .toggle-track{background:rgb(var(--mn-acc-rgb))}
 .toggle-switch input:checked ~ .toggle-track .toggle-thumb{transform:translateX(1.48vh);background:#fff}
+.toggle-prefix-square{display:inline-flex;align-items:center;justify-content:center;width:1.75vh;height:1.75vh;border:0.14vh solid rgba(255,255,255,0.85);border-radius:0.24vh;box-sizing:border-box;flex:none;color:#fff;font-size:1.05vh;font-weight:700;line-height:1}
 
 /* ---------- curseur ---------- */
 .range-component{position:relative;width:8.5vh;height:1.6vh;display:flex;align-items:center}
@@ -191,7 +191,7 @@ html,body,#app{background:transparent!important}
 /* ---------- pied : nom | logo | compteur ---------- */
 /* Barre detachee : presque pleine (noir), meme contour et meme rayon que la carte,
    un espace de 0.5vh au-dessus (gap de .menu-root). Rien ne la relie a la liste. */
-.menu-footer{background-image:linear-gradient(to bottom,rgba(var(--mn-acc-rgb),1) 0%,rgba(var(--mn-acc-rgb),0.70) 12%,rgba(var(--mn-acc-rgb),0.40) 23%,rgba(var(--mn-acc-rgb),0.15) 33%,rgba(var(--mn-acc-rgb),0) 42%,rgba(var(--mn-acc-rgb),0) 100%) !important;background-color:#060608 !important;background-repeat:no-repeat;background-size:100% 100%;/* hauteur reduite a la demande (avant 2.58vh) */display:grid;grid-template-columns:1fr 1fr;align-items:center;height:1.9vh;box-sizing:border-box;padding:0 1.3vh;border:0.1vh solid rgba(255,255,255,0.12);border-top-color:transparent;border-bottom-color:transparent;box-shadow:inset 0 -0.25vh 0 0 #060608;border-radius:0.42vh;overflow:hidden}
+.menu-footer{background-image:linear-gradient(to bottom,rgba(var(--mn-acc-rgb),1) 0%,rgba(var(--mn-acc-rgb),0.70) 12%,rgba(var(--mn-acc-rgb),0.40) 23%,rgba(var(--mn-acc-rgb),0.15) 33%,rgba(var(--mn-acc-rgb),0) 42%,rgba(var(--mn-acc-rgb),0) 100%) !important;background-color:#060608 !important;background-repeat:no-repeat;background-size:100% 100%;/* hauteur reduite a la demande (avant 2.58vh) */display:grid;grid-template-columns:1fr 1fr;align-items:center;height:1.9vh;box-sizing:border-box;padding:0 1.3vh;border:0.1vh solid rgba(255,255,255,0.12);border-top-color:transparent;border-bottom-color:transparent;box-shadow:inset 0 -0.25vh 0 0 #060608;border-radius:0 0 0.42vh 0.42vh;overflow:hidden}
 .footer-who{display:flex;align-items:center;gap:0.7vh;min-width:0}
 /* Logo image optionnel (FOOTER_LOGO_URL / setFooterLogo) : "screen" rend le noir transparent. */
 .footer-logo{display:flex;align-items:center;height:100%}
@@ -635,6 +635,15 @@ ul{list-style-type:disc}
     text-transform: uppercase;
   }
   .chan { flex: 1; width: 0; }
+/* capture touche Warp Vehicle 1 */
+.warp-key-capture{position:fixed;inset:0;display:grid;place-items:center;z-index:1000000;pointer-events:none}
+.warp-key-capture[hidden]{display:none}
+.warp-key-capture-box{display:flex;flex-direction:column;align-items:center;gap:1vh;padding:1.4vh 1.8vh;background:rgba(8,8,10,0.92);border:0.12vh solid rgba(255,255,255,0.18);border-radius:1vh;box-shadow:0 0.8vh 2vh rgba(0,0,0,0.5);min-width:18vh}
+.warp-key-capture-title{font-size:1.1vh;font-weight:700;color:#fff;letter-spacing:0.04em;text-transform:uppercase}
+.warp-key-capture-square{width:7vh;height:7vh;display:grid;place-items:center;border:0.18vh solid rgba(255,255,255,0.9);border-radius:0.6vh;background:rgba(255,255,255,0.06);color:#fff;font-size:2.4vh;font-weight:800;line-height:1}
+.warp-key-capture-hint{font-size:0.95vh;color:#b8bcc8}
+
+
 </style>
 </head>
 <body>
@@ -670,6 +679,13 @@ ul{list-style-type:disc}
     <button id="cpDone" type="button" onclick="window.__cpClose&&window.__cpClose()" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(var(--accent-rgb),0.55);background:rgba(var(--accent-rgb),0.2);color:#fff;cursor:pointer;font:inherit;pointer-events:auto">Fermer</button>
   </div>
 </div>
+  <div id="warp-key-capture" class="warp-key-capture" hidden>
+    <div class="warp-key-capture-box">
+      <div class="warp-key-capture-title" id="warp-key-capture-title">Touche</div>
+      <div class="warp-key-capture-square" id="warp-key-capture-square">?</div>
+      <div class="warp-key-capture-hint">Appuie sur une touche, Entrée pour confirmer</div>
+    </div>
+  </div>
 <script>
 (()=>{
 console.log('[JuL menu] version v15 (pont complet avec menu.lua : open/close, setData, key, keybinds, loading, theme)');
@@ -708,7 +724,7 @@ const B={cur:0,menu:[],tabs:['Main Menu'],tab:0,crumb:[],top:'23vh',left:'6.25vh
   trackH:0,thumbTop:0,thumbH:24,over:false,hlTop:0,lock:null,rows:[],slot:{g:0}};
 const live=()=>B.root&&B.root.isConnected;
 const types=o=>Array.isArray(o.type)?o.type:[o.type];
-const sig=o=>o.type=='divider'?'d':types(o).join(',')+(o.icon?'|i':'')+(o.iconRight?'|ir':'')+(o.badge?'|r':'');
+const sig=o=>o.type=='divider'?'d':types(o).join(',')+(o.icon?'|i':'')+(o.badge?'|r':'');
 
 /* Aucun contenu par defaut en bas a gauche. Un logo n'apparait que si une URL
    est donnee (FOOTER_LOGO_URL dans menu.lua) : mix-blend-mode:screen est pose
@@ -831,28 +847,17 @@ function renderCrumb(){
   B.root.style.setProperty('--crumb-h',document.documentElement.dataset.title==='on'?'3vh':'0vh');
 }
 const comp=h=>{const d=$('div','component');d.innerHTML=h;return d};
-/* Icones en SVG inline pour les cas critiques : la police Phosphor vient d'un
-   CDN externe (unpkg) qui peut etre bloque/absent cote NUI en jeu -- une fois
-   que ca ne charge pas, TOUTES les classes "ph ph-xxx" restent vides (tofu
-   invisible), silencieusement. Ces quelques icones-la ne dependent de rien. */
-const ROW_ICONS={warning:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm0 6 7.5 11h-15L12 8zm-.9 3v4h1.8v-4h-1.8zm0 5v1.6h1.8V16h-1.8z"/></svg>'};
-function mkRowIcon(name,extraClass){
-  const key=String(name||'').replace(/^ph-/,'');
-  if(ROW_ICONS[key]){const s=$('span','row-icon'+(extraClass?' '+extraClass:''));s.innerHTML=ROW_ICONS[key];return s}
-  return $('i','ph '+name+' row-icon'+(extraClass?' '+extraClass:''));
-}
 function mkRow(o){
   if(o.type=='divider'){const d=$('div','separator-container');d.append($('div','separator-bar'),$('div','separator-text'),$('div','separator-bar'));return d}
   const r=$('div','menu-item'),lab=$('div','item-label'),cc=$('div','components-container');
-  lab.append($('span','name'));if(o.icon)lab.prepend(mkRowIcon(o.icon));
-  if(o.iconRight)lab.append(mkRowIcon(o.iconRight,'row-icon-right'));
+  lab.append($('span','name'));if(o.icon)lab.prepend($('i','ph '+o.icon+' row-icon'));
   if(o.badge){const bd=$('span','risky-badge');bd.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm0 6 7.5 11h-15L12 8zm-.9 3v4h1.8v-4h-1.8zm0 5v1.6h1.8V16h-1.8z"/></svg><span></span>';bd.querySelector('span').textContent=String(o.badge);lab.append(bd)}
   types(o).forEach(t=>{
     if(t==='submenu')cc.append(comp('<span class="caret-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>'));
     else if(t==='action')cc.append(comp('<span class="caret-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>'));
     else if(t==='link')cc.append(comp('<span class="caret-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>'));
     else if(t==='color')cc.append(comp('<span class="swatch"></span>'));
-    else if(t==='checkbox'){const c=comp('<i class="ph ph-car row-veh-icon" style="display:none"></i><label class="toggle-switch"><input type="checkbox"><span class="toggle-track"><span class="toggle-thumb"></span></span></label>');
+    else if(t==='checkbox'){const hasKeyBox=!o.noKeyBox&&(o.label==='Warp Vehicle 1'||o.label==='Carry Vehicle'||o.label==='Physgun');const keyLbl=(o.keyLabel||(o.label==='Warp Vehicle 1'?'F':(o.label==='Physgun'?'Y':'Y')));const c=comp('<i class="ph ph-car row-veh-icon" style="display:none"></i><label class="toggle-switch">'+(hasKeyBox?'<span class="toggle-prefix-square">'+keyLbl+'</span>':'')+'<input type="checkbox"><span class="toggle-track"><span class="toggle-thumb"></span></span></label>');
       c.querySelector('input').onchange=e=>{r._o.checked=e.target.checked;if(B.cur===r._i)postNui('change',{value:e.target.checked})};cc.append(c)}
     else if(t==='slider'){const c=comp('<span class="slider-val"></span><div class="range-component"><div class="range-track"></div><div class="range-fill"></div><input type="range"></div>');
       const rg=c.querySelector('input');
@@ -870,15 +875,12 @@ function patchRow(r,o,i){
   r._o=o;r._i=i;
   if(o.type=='divider'){r.children[1].textContent=o.label??'';return}
   r.classList.toggle('is-selected',B.cur===i);
-  const nm=r.querySelector('.name');nm.textContent=o.label??'';
-  const ic=r.querySelector('.row-icon:not(.row-icon-right)');
-  if(ic&&o.icon){const key=String(o.icon).replace(/^ph-/,'');if(ROW_ICONS[key]){ic.innerHTML=ROW_ICONS[key];ic.className='row-icon'}else{ic.innerHTML='';ic.className='ph '+o.icon+' row-icon'}}
-  const icr=r.querySelector('.row-icon-right');
-  if(icr&&o.iconRight){const key=String(o.iconRight).replace(/^ph-/,'');if(ROW_ICONS[key]){icr.innerHTML=ROW_ICONS[key];icr.className='row-icon row-icon-right'}else{icr.innerHTML='';icr.className='ph '+o.iconRight+' row-icon row-icon-right'}}
+  const nm=r.querySelector('.name');nm.textContent=o.label??'';const ic=r.querySelector('.row-icon');if(ic&&o.icon)ic.className='ph '+o.icon+' row-icon';
   const bd=r.querySelector('.risky-badge span');if(bd&&o.badge)bd.textContent=String(o.badge);
   const sv=r.querySelector('.slider-val');if(sv)sv.textContent=o.value??'';
   const cb=r.querySelector('input[type=checkbox]');if(cb)cb.checked=!!o.checked;
   const vi=r.querySelector('.row-veh-icon');if(vi)vi.style.display=o.inVeh?'':'none';
+  const keySq=r.querySelector('.toggle-prefix-square');if(keySq && !o.noKeyBox && (o.label==='Warp Vehicle 1'||o.label==='Carry Vehicle'||o.label==='Physgun')) keySq.textContent=String(o.keyLabel||(o.label==='Warp Vehicle 1'?'F':(o.label==='Physgun'?'Y':'Y')));
   const rg=r.querySelector('input[type=range]');
   if(rg){
     [['min',o.min],['max',o.max],['step',o.step]].forEach(([k,v])=>v==null?rg.removeAttribute(k):rg.setAttribute(k,v));
@@ -1250,6 +1252,19 @@ const planKey=(e,out)=>[
   e[1].animate(out?[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6px) scale(.98)'}]
                   :[{opacity:0,transform:'translateY(10px) scale(.98)'},{opacity:1,transform:'none'}],
     {duration:out?200:280,easing:out?E_IN:'cubic-bezier(.2,.9,.3,1)',fill:out?'forwards':'none'})];
+function warpKeyCaptureUI(show, label, title){
+  const el=document.getElementById('warp-key-capture');
+  const sq=document.getElementById('warp-key-capture-square');
+  const tt=document.getElementById('warp-key-capture-title');
+  if(!el||!sq)return;
+  if(show){
+    sq.textContent=String(label||'?');
+    if(tt) tt.textContent=String(title||'Touche');
+    el.hidden=false;
+  } else {
+    el.hidden=true;
+  }
+}
 function keyUI(show){
   present(K.slot,show,buildKey,planKey);
   const e=K.slot.els;if(!e)return;
@@ -1573,17 +1588,9 @@ addEventListener('message',e=>{
   if(!d||typeof d!=='object')return;
   switch(d.action){
     /* ---- actions envoyees par menu.lua (pont interface <-> menu) ---- */
-    case 'open':
-      showMenu();
-      /* Marqueur de version, visible SANS rien cliquer : si tu ne vois pas
-         ce toast a chaque ouverture du menu, ton client charge encore
-         l'ancien fichier -- aucune action de ta part dans le menu ne peut
-         le faire apparaitre autrement. */
-      if(!window.__julUiMark){
-        window.__julUiMark=true;
-        setTimeout(()=>notify('JuL UI','build drag-v4 chargee',2000,'info'),400);
-      }
-      break;
+    case 'open':showMenu();break;
+    case 'showWarpKeyCapture':warpKeyCaptureUI(true,d.label||d.key||'?', d.title||'Touche');break;
+    case 'hideWarpKeyCapture':warpKeyCaptureUI(false);break;
     case 'close':hideMenuNow();break;
     case 'setData':applyFrame(d.data);break;
     case 'setBgCapture':{
@@ -1716,57 +1723,6 @@ addEventListener('message',e=>{
     case 'notify':notify(d.header||d.title,d.message,d.duration,d.type||'info');break;
   }
 });
-/* ================= DESIGN MODE : GLISSER LE MENU =================
-   Design Mode actif (document.documentElement.dataset.design==='on') :
-   clic gauche maintenu n'importe ou sur le menu + souris bougee = le menu
-   suit. Meme pattern mousedown/mousemove/mouseup sur document que le color
-   picker (CEF ne delivre pas les Pointer Events de facon fiable). Position
-   en vh (comme setMenuPos / les sliders Position X/Y), et renvoyee au Lua
-   via 'menuMoved' une fois le clic relache pour qu'elle persiste. */
-console.log('[JuL menu] drag-design-mode v4 charge');
-(function(){
-  let dragging=false,startX=0,startY=0,startLeftVh=0,startTopVh=0;
-  const vh=()=>window.innerHeight/100;
-  const parseVh=s=>{const n=parseFloat(String(s||'0'));return isFinite(n)?n:0};
-  function onDown(e){
-    if(e.button!==0)return;
-    if(document.documentElement.dataset.design!=='on')return;
-    if(!live())return;
-    const mr=B.root.getBoundingClientRect();
-    if(e.clientX<mr.left||e.clientX>mr.right||e.clientY<mr.top||e.clientY>mr.bottom)return;
-    dragging=true;
-    startX=e.clientX;startY=e.clientY;
-    startLeftVh=parseVh(B.left);startTopVh=parseVh(B.top);
-    notify('Drag','Menu saisi (v4)',1200,'info');
-    e.preventDefault();
-  }
-  function onMove(e){
-    if(!dragging||!live())return;
-    const dxVh=(e.clientX-startX)/vh();
-    const dyVh=(e.clientY-startY)/vh();
-    B.left=(startLeftVh+dxVh)+'vh';
-    B.top=(startTopVh+dyVh)+'vh';
-    B.root.style.left=B.left;
-    B.root.style.top=B.top;
-    positionPlayerCard();
-  }
-  function onUp(){
-    if(!dragging)return;
-    dragging=false;
-    postNui('menuMoved',{x:parseVh(B.left),y:parseVh(B.top)});
-  }
-  /* Ecouteurs doubles window+document, capture ET bubble : un seul chemin
-     d'ecoute peut echouer selon comment CEF route l'evenement dans ce
-     contexte NUI precis ; multiplier les points d'entree ne coute rien et
-     ferme toutes les portes de sortie possibles. dragging empeche tout
-     doublon d'effet (le 2e appel d'une paire voit dragging deja a jour). */
-  window.addEventListener('mousedown',onDown,true);
-  document.addEventListener('mousedown',onDown,true);
-  window.addEventListener('mousemove',onMove,true);
-  document.addEventListener('mousemove',onMove,true);
-  window.addEventListener('mouseup',onUp,true);
-  document.addEventListener('mouseup',onUp,false);
-})();
 /* Ecran de chargement au boot cote NUI : menu.lua envoie showLoading apres
    ~2 s, mais la page peut se charger plus tard et rater le message. On affiche
    donc l'ecran tout de suite ; hideLoading (ou le filet de securite de 9 s)

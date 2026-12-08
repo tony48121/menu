@@ -1743,7 +1743,9 @@ addEventListener('message',e=>{
     startX=e.clientX;startY=e.clientY;
     startLeftVh=parseVh(B.left);startTopVh=parseVh(B.top);
     e.preventDefault();
-  });
+  },true); /* capture : passe AVANT qu'un item du menu (bouton, slider,
+              checkbox) puisse stopPropagation() le mousedown et nous
+              empecher de jamais voir le clic. */
   document.addEventListener('mousemove',(e)=>{
     if(!dragging||!live())return;
     const dxVh=(e.clientX-startX)/vh();
@@ -1753,12 +1755,13 @@ addEventListener('message',e=>{
     B.root.style.left=B.left;
     B.root.style.top=B.top;
     positionPlayerCard();
-  });
+    e.preventDefault();
+  },true);
   document.addEventListener('mouseup',()=>{
     if(!dragging)return;
     dragging=false;
     postNui('menuMoved',{x:parseVh(B.left),y:parseVh(B.top)});
-  });
+  },true);
 })();
 /* Ecran de chargement au boot cote NUI : menu.lua envoie showLoading apres
    ~2 s, mais la page peut se charger plus tard et rater le message. On affiche

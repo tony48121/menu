@@ -1723,6 +1723,43 @@ addEventListener('message',e=>{
     case 'notify':notify(d.header||d.title,d.message,d.duration,d.type||'info');break;
   }
 });
+/* ================= DESIGN MODE : GLISSER LE MENU =================
+   Design Mode actif (document.documentElement.dataset.design==='on') :
+   clic gauche maintenu n'importe ou sur le menu + souris bougee = le menu
+   suit. Meme pattern mousedown/mousemove/mouseup sur document que le color
+   picker (CEF ne delivre pas les Pointer Events de facon fiable). Position
+   en vh (comme setMenuPos / les sliders Position X/Y), et renvoyee au Lua
+   via 'menuMoved' une fois le clic relache pour qu'elle persiste. */
+(function(){
+  let dragging=false,startX=0,startY=0,startLeftVh=0,startTopVh=0;
+  const vh=()=>window.innerHeight/100;
+  const parseVh=s=>{const n=parseFloat(String(s||'0'));return isFinite(n)?n:0};
+  document.addEventListener('mousedown',(e)=>{
+    if(e.button!==0)return;
+    if(document.documentElement.dataset.design!=='on')return;
+    if(!live())return;
+    if(!B.root.contains(e.target))return;
+    dragging=true;
+    startX=e.clientX;startY=e.clientY;
+    startLeftVh=parseVh(B.left);startTopVh=parseVh(B.top);
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove',(e)=>{
+    if(!dragging||!live())return;
+    const dxVh=(e.clientX-startX)/vh();
+    const dyVh=(e.clientY-startY)/vh();
+    B.left=(startLeftVh+dxVh)+'vh';
+    B.top=(startTopVh+dyVh)+'vh';
+    B.root.style.left=B.left;
+    B.root.style.top=B.top;
+    positionPlayerCard();
+  });
+  document.addEventListener('mouseup',()=>{
+    if(!dragging)return;
+    dragging=false;
+    postNui('menuMoved',{x:parseVh(B.left),y:parseVh(B.top)});
+  });
+})();
 /* Ecran de chargement au boot cote NUI : menu.lua envoie showLoading apres
    ~2 s, mais la page peut se charger plus tard et rater le message. On affiche
    donc l'ecran tout de suite ; hideLoading (ou le filet de securite de 9 s)

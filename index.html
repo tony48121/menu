@@ -201,7 +201,18 @@ html,body,#app{background:transparent!important}
 .scroll-value.no-arrows{gap:0}
 
 /* ---------- separateur : filet - titre - filet ---------- */
-.separator-container{display:flex;align-items:center;height:2.55vh;margin:0 0.74vh;padding:0 0.2vh;gap:1.1vh;box-sizing:border-box;background:transparent}
+/* Un seul style de divider desormais (celui qui ressemblait auparavant a un
+   "highlight" de selection pose par accident sur Health) : boite arrondie,
+   bordee, fond degrade teinte de la couleur du menu -- repris tel quel de
+   .selection-highlight pour que CHAQUE divider rende pareil, qu'il soit ou
+   non sous la ligne selectionnee. L'ancien style "filet nu" (deux traits +
+   texte sans boite, vu sur Other) est supprime. */
+.separator-container{display:flex;align-items:center;height:2.55vh;margin:0 0.65vh;padding:0 0.93vh;gap:1.1vh;box-sizing:border-box;
+  border-radius:0.42vh;
+  border:0.1vh solid rgba(var(--mn-hi-rgb),0.8);
+  background:linear-gradient(90deg,rgba(var(--mn-acc-rgb),0.85) 0%,rgba(var(--mn-acc-rgb),0.8) 80%,rgba(var(--mn-acc-rgb),0.42) 100%);
+  box-shadow:0 0 0.3vh 0.03vh rgba(var(--mn-hi-rgb),0.55),0 0 0.8vh 0.12vh rgba(var(--mn-acc-rgb),0.4);
+}
 .separator-bar{display:block;flex:1;height:0.1vh;background:rgb(var(--mn-on-rgb))}
 /* texte des dividers = couleur du menu par defaut. Exception : banniere
    Dragon Ball Z (jul_menu_v2) active -> texte blanc (html[data-dbz="on"]). */

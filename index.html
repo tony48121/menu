@@ -713,31 +713,48 @@ console.log('[JuL menu] version v15 (pont complet avec menu.lua : open/close, se
    Le nombre = poids relatif de l'onglet dans sa barre. Un onglet deux fois
    plus "grand" qu'un autre a un nombre deux fois plus eleve. Les onglets
    absents de la table prennent le poids par defaut (DEFAULT_TAB_WEIGHT).
-   Ex : Spawn=14 et Physics=7 -> Spawn occupe 2x la largeur de Physics,
-        et la barre reste pleine.
+
+   CLE : deux formats possibles --
+     'Categorie/Onglet'  -> ne vise QUE cet onglet dans cette categorie
+                            (ex : 'Player/Player' touche le Player de la
+                             categorie Player, pas celui de Online).
+     'Onglet'            -> vise cet onglet dans TOUTES les categories.
+   La cle 'Categorie/Onglet' est prioritaire sur la cle 'Onglet' simple.
    (On garde le suffixe 'vh' par habitude : seul le nombre compte.)
    ============================================================ */
 const DEFAULT_TAB_WEIGHT = 8;
 const TAB_WIDTHS = {
-  'List': '7vh',
-  'UTILITIES': '9vh',
-  'Player': '10vh',
-  'Vehicle': '10vh',
-  'Spawn': '12vh',
-  'Physics': '8vh',
-  'Control': '8vh',
-  'Radar': '6vh',
+  // --- categorie Online ---
+  'Online/List': '7vh',
+  'Online/UTILITIES': '9vh',
+  'Online/Player': '10vh',
+  'Online/Vehicle': '10vh',
+  // --- categorie Player ---
+  'Player/Player': '9vh',
+  'Player/Movement': '12vh',
+  'Player/Wardrobe': '9vh',
+  // --- categorie Vehicle ---
+  'Vehicle/Spawn': '12vh',
+  'Vehicle/Physics': '8vh',
+  'Vehicle/Control': '8vh',
+  'Vehicle/Radar': '6vh',
 };
 /* table normalisee (minuscules, sans espaces) : le match ne depend plus de
-   la casse ni d'espaces dans le nom d'onglet. */
+   la casse ni d'espaces. */
 const TAB_WIDTHS_NORM = {};
 for(const k in TAB_WIDTHS){ TAB_WIDTHS_NORM[k.trim().toLowerCase()] = TAB_WIDTHS[k]; }
-const tabWidthFor = name => TAB_WIDTHS_NORM[String(name==null?'':name).trim().toLowerCase()];
+/* cherche d'abord 'categorie/onglet', puis 'onglet' seul. */
+const tabWidthFor = (name,cat) => {
+  const n = String(name==null?'':name).trim().toLowerCase();
+  const c = String(cat==null?'':cat).trim().toLowerCase();
+  if(c && TAB_WIDTHS_NORM[c+'/'+n] != null) return TAB_WIDTHS_NORM[c+'/'+n];
+  return TAB_WIDTHS_NORM[n];
+};
 /* poids numerique d'un onglet (depuis la table, sinon poids par defaut) */
-const tabWeightFor = name => {
-  const w = tabWidthFor(name);
-  const n = w!=null ? parseFloat(w) : NaN;
-  return (isFinite(n) && n>0) ? n : DEFAULT_TAB_WEIGHT;
+const tabWeightFor = (name,cat) => {
+  const w = tabWidthFor(name,cat);
+  const num = w!=null ? parseFloat(w) : NaN;
+  return (isFinite(num) && num>0) ? num : DEFAULT_TAB_WEIGHT;
 };
 
 const app=document.getElementById('app');
@@ -883,7 +900,7 @@ function renderTabs(){
        onglets remplissent TOUJOURS toute la barre (jamais d'espace vide),
        repartis selon leur poids. '...important' pour primer sur les regles
        .single / :only-child qui forceraient une largeur fixe sinon. */
-    d.style.setProperty('flex',tabWeightFor(t)+' 1 0','important');
+    d.style.setProperty('flex',tabWeightFor(t,B.tabCat)+' 1 0','important');
     d.style.setProperty('width','auto','important');
     d.style.setProperty('min-width','0','important');
     d.style.removeProperty('max-width');
@@ -1709,7 +1726,7 @@ addEventListener('message',e=>{
       if(B.closed&&Date.now()-(B.closedAt||0)<1500)break;
       showMenu();break;
     case 'showMenu':d.visible?showMenu():hideMenuNow();break;
-    case 'setTabs':B.tabs=d.tabs||[];B.tab=d.index;renderTabs();break;
+    case 'setTabs':B.tabs=d.tabs||[];B.tab=d.index;B.tabCat=d.cat||'';renderTabs();break;
     case 'setTabIndex':B.tab=d.index||0;renderTabs();break;
     case 'resetTabs':B.tabs=['Main Menu'];B.tab=0;renderTabs();break;
     case 'setMenuPos':

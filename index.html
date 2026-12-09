@@ -202,11 +202,12 @@ html,body,#app{background:transparent!important}
 
 /* ---------- separateur : filet - titre - filet ---------- */
 .separator-container{display:flex;align-items:center;height:2.55vh;margin:0 0.74vh;padding:0 0.2vh;gap:1.1vh;box-sizing:border-box;background:transparent}
-.separator-bar{display:block;flex:1;height:0.1vh;background:rgba(255,255,255,0.7)}
+.separator-bar{display:block;flex:1;height:0.1vh;color:rgb(var(--mn-on-rgb));background:currentColor}
 /* texte des dividers = couleur du menu par defaut. Exception : banniere
    Dragon Ball Z (jul_menu_v2) active -> texte blanc (html[data-dbz="on"]). */
 .separator-text{color:rgb(var(--mn-on-rgb));font-size:1.02vh;font-weight:600;white-space:nowrap}
 html[data-dbz="on"] .separator-text{color:#fff}
+html[data-dbz="on"] .separator-bar{color:#fff}
 
 /* ---------- pied : nom | logo | compteur ---------- */
 /* Barre detachee : presque pleine (noir), meme contour et meme rayon que la carte,

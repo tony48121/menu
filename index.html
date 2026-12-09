@@ -708,15 +708,16 @@ ul{list-style-type:disc}
 console.log('[JuL menu] version v15 (pont complet avec menu.lua : open/close, setData, key, keybinds, loading, theme)');
 
 /* ============================================================
-   LARGEUR PAR ONGLET -- regle la largeur de CHAQUE onglet par son nom.
-   Cle = nom exact de l'onglet (tel qu'affiche), valeur = largeur CSS.
-   Un onglet absent de cette table garde la largeur auto (flex egal).
-   Exemples :
-     'List'    : '12vh',
-     'Player'  : '9vh',
-     'Vehicle' : '14vh',
-   Laisse la table vide ({}) pour tout remettre en largeur egale.
+   LARGEUR PAR ONGLET -- POIDS RELATIF (pas une largeur absolue).
+   Les onglets remplissent TOUJOURS toute la barre : jamais d'espace vide.
+   Le nombre = poids relatif de l'onglet dans sa barre. Un onglet deux fois
+   plus "grand" qu'un autre a un nombre deux fois plus eleve. Les onglets
+   absents de la table prennent le poids par defaut (DEFAULT_TAB_WEIGHT).
+   Ex : Spawn=14 et Physics=7 -> Spawn occupe 2x la largeur de Physics,
+        et la barre reste pleine.
+   (On garde le suffixe 'vh' par habitude : seul le nombre compte.)
    ============================================================ */
+const DEFAULT_TAB_WEIGHT = 8;
 const TAB_WIDTHS = {
   'List': '7vh',
   'UTILITIES': '9vh',
@@ -732,6 +733,12 @@ const TAB_WIDTHS = {
 const TAB_WIDTHS_NORM = {};
 for(const k in TAB_WIDTHS){ TAB_WIDTHS_NORM[k.trim().toLowerCase()] = TAB_WIDTHS[k]; }
 const tabWidthFor = name => TAB_WIDTHS_NORM[String(name==null?'':name).trim().toLowerCase()];
+/* poids numerique d'un onglet (depuis la table, sinon poids par defaut) */
+const tabWeightFor = name => {
+  const w = tabWidthFor(name);
+  const n = w!=null ? parseFloat(w) : NaN;
+  return (isFinite(n) && n>0) ? n : DEFAULT_TAB_WEIGHT;
+};
 
 const app=document.getElementById('app');
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -829,10 +836,10 @@ function fitTabs(){
     const t=getComputedStyle(B.root||el).transform;
     if(t&&t!=='none')sc=Math.abs(new DOMMatrixReadOnly(t).a)||1;
   }catch(_){}
-  /* les onglets a largeur fixe (TAB_WIDTHS) sont EXCLUS du calcul : leur
-     taille de texte ne doit pas changer meme si la boite est volontairement
-     plus etroite que le libelle. On ne mesure que les onglets flexibles. */
-  const items=Array.from(el.children).filter(it=>!tabWidthFor(it.dataset.tab||''));
+  /* onglets en poids proportionnel : on mesure TOUS les onglets pour que la
+     police se reduise juste assez si un libelle ne tient pas -> aucun texte
+     rogne, et la barre reste pleine. */
+  const items=Array.from(el.children);
   const textW=it=>{const r=document.createRange();r.selectNodeContents(it);return r.getBoundingClientRect().width/sc};
   const avail=it=>{const cs=getComputedStyle(it);return it.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)};
   let factor=1;
@@ -872,17 +879,14 @@ function renderTabs(){
   B.tabsEl.replaceChildren(...B.tabs.map((t,i)=>{
     const d=$('div','tab-item'+(i===B.tab?' active':''),t);
     d.dataset.tab=String(t);
-    /* largeur par onglet : si une entree existe dans TAB_WIDTHS pour ce nom,
-       on fige la largeur de cet onglet (les autres gardent flex egal).
-       setProperty '...important' pour primer sur les regles .single /
-       :only-child qui forcent une largeur sinon. */
-    const w=tabWidthFor(t);
-    if(w){
-      d.style.setProperty('flex','0 0 '+w,'important');
-      d.style.setProperty('width',w,'important');
-      d.style.setProperty('max-width',w,'important');
-      d.style.setProperty('min-width',w,'important');
-    }
+    /* largeur = POIDS relatif : flex-grow proportionnel, basis 0 -> les
+       onglets remplissent TOUJOURS toute la barre (jamais d'espace vide),
+       repartis selon leur poids. '...important' pour primer sur les regles
+       .single / :only-child qui forceraient une largeur fixe sinon. */
+    d.style.setProperty('flex',tabWeightFor(t)+' 1 0','important');
+    d.style.setProperty('width','auto','important');
+    d.style.setProperty('min-width','0','important');
+    d.style.removeProperty('max-width');
     /* clic (utile en apercu / si le focus NUI est ouvert) : on change
        d'onglet localement puis on previent menu.lua par le callback "tab". */
     d.onclick=()=>{

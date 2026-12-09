@@ -1670,150 +1670,283 @@ function notify(header,message,duration,type){
 /* defaut = le gris de reference ; le Lua le remplace via setMenuColor */
 mnApplyColor(120,120,120);
 
-/* ================= MESSAGES DU JEU ================= */
-addEventListener('message',e=>{
-  let d=e.data||{};
-  /* Lapsus.SendNuiMessage envoie une chaine JSON ; FiveM peut envoyer un
-     objet. On accepte les deux, sinon aucune action n'arrivait. */
-  if(typeof d==='string'){try{d=JSON.parse(d)}catch(_){return}}
-  if(!d||typeof d!=='object')return;
-  switch(d.action){
-    /* ---- actions envoyees par menu.lua (pont interface <-> menu) ---- */
-    case 'open':showMenu();break;
-    case 'showWarpKeyCapture':warpKeyCaptureUI(true,d.label||d.key||'?', d.title||'Touche');break;
-    case 'hideWarpKeyCapture':warpKeyCaptureUI(false);break;
-    case 'close':hideMenuNow();break;
-    case 'setData':applyFrame(d.data);break;
-    case 'setBgCapture':{
-      const cardEl=document.querySelector('.menu-card');
-      if(cardEl&&d.url){
-        let bgImg=cardEl.querySelector('.menu-card-bg');
-        if(!bgImg){bgImg=document.createElement('img');bgImg.className='menu-card-bg';cardEl.insertBefore(bgImg,cardEl.firstChild);}
-        bgImg.classList.remove('is-set');
-        bgImg.onload=()=>bgImg.classList.add('is-set');
-        bgImg.src=d.url;
-      }
-      break;
+/* ================= COMPAT LAPSUS (render payload) ================= */
+  function _parsePayload(d){
+    let p = d || {};
+    if (p && typeof p.text === 'string') {
+      try { const t = JSON.parse(p.text); if (t && typeof t === 'object') p = Object.assign({}, t, p); } catch(_){}
     }
-    case 'theme':B.theme=String(d.name||'');document.documentElement.dataset.theme=B.theme;break;
-    case 'key':onKey(d.key);break;
-    case 'setKeybinds':renderKeybinds(d.rows);break;
-    case 'setSpectators':renderSpectators(d.rows||d.spectators);break;
-    case 'hideSpectators':hideSpectators();break;
-    case 'showLoading':showLoading(d);break;
-    case 'loadingProgress':loadingProgress(d);break;
-    case 'hideLoading':hideLoading();break;
-    case 'setBannerOffset':B.bannerOffset=Number(d.v)||0;applyBannerOffset();break;
-    case 'setFcVisible':document.documentElement.style.setProperty('--fc-visible',Number(d.v)||9);break;
-    case 'designMode':document.documentElement.dataset.design=d.enabled?'on':'off';break;
-    /* setUiScale : menu.lua applique deja l'echelle via setMenuPos
-       (transform:scale glisse dans la valeur "y"). Zoome aussi ici
-       doublerait la taille du panneau : on memorise seulement. */
-    case 'setUiScale':
-      B.uiScale=clamp(Number(d.scale)||1,0.3,3);
-      if(live()){B.root.style.transform=B.uiScale!==1?`scale(${B.uiScale})`:'';positionPlayerCard();fitTabs()}
-      break;
-    case 'setMenuOpacity':{
-      /* slider Transparence (0..100) -> alpha du fond des categories (.menu-card) */
-      const pct=clamp(Number(d.v),0,100);
-      document.documentElement.style.setProperty('--mn-card-alpha',(isFinite(pct)?pct:88)/100);
-      break;
+    if (p && typeof p.payload === 'string') {
+      try { const t = JSON.parse(p.payload); if (t && typeof t === 'object') p = Object.assign({}, t, p); } catch(_){}
+    } else if (p && p.payload && typeof p.payload === 'object' && !Array.isArray(p.payload)) {
+      p = Object.assign({}, p.payload, p);
     }
-    case 'setMenuLum':{
-      /* slider Luminosite du fond (0..100) -> valeur RGB 0..255 du fond (.menu-card) */
-      const pct=clamp(Number(d.v),0,100);
-      document.documentElement.style.setProperty('--mn-card-lum',Math.round((isFinite(pct)?pct:20)*2.55));
-      break;
-    }
-    case 'setCurrent':
-      /* Lua encode un tableau Lua vide en {} (objet JS, pas tableau) : tel quel
-         B.menu.forEach levait "n'est pas une fonction", le rendu s'arretait
-         net et le compteur restait bloque sur 0/0. On normalise toujours. */
-      B.cur=(parseInt(d.current,10)||1)-1;
-      B.menu=(Array.isArray(d.menu)?d.menu:[]).filter(o=>o&&typeof o==='object');
-      /* menu ferme (close recu) : on garde les donnees pour la prochaine ouverture
-         mais on n'affiche rien. Filet : si le Lua n'envoie jamais "open" et ouvre
-         uniquement par setCurrent, on rouvre au-dela de 1,5 s apres la fermeture. */
-      if(B.closed&&Date.now()-(B.closedAt||0)<1500)break;
-      showMenu();break;
-    case 'showMenu':d.visible?showMenu():hideMenuNow();break;
-    case 'setTabs':B.tabs=d.tabs||[];B.tab=d.index;B.tabCat=d.cat||'';renderTabs();break;
-    case 'setTabIndex':B.tab=d.index||0;renderTabs();break;
-    case 'resetTabs':B.tabs=['Main Menu'];B.tab=0;renderTabs();break;
-    case 'setMenuPos':
-      if(d.x!==undefined)B.left=d.x+'vh';
-      if(d.y!==undefined){
-        /* menu.lua glisse l'echelle dans y : "19.5vh;transform:scale(0.8);--s:".
-           On en tire un top PROPRE (sinon style.top est refuse) et on memorise
-           l'echelle dans B.uiScale : elle survit ainsi aux close/open. */
-        const ys=String(d.y),m=ys.match(/transform\s*:\s*scale\(\s*([\d.]+)/);
-        if(m){const sc=parseFloat(m[1]);if(sc>0)B.uiScale=clamp(sc,0.3,3)}
-        const n=parseFloat(ys);
-        B.top=(isFinite(n)?n:0)+'vh';
-      }
-      if(live()){B.root.style.left=B.left;B.root.style.top=B.top;positionPlayerCard()}break;
-    case 'setBanner':if(d.url){B.banner=d.url;applyDbzFlag(d.url);if(live()){B.img.src=d.url;B.img.style.display='block'}}break;
-    case 'setMenuColor':{
-      /* canal invalide ou absent -> 150 ; borne a 0..255 pour que toutes les nuances restent calculables */
-      const ch=v=>{const n=Math.round(Number(v));return isFinite(n)?clamp(n,0,255):150};
-      const r=ch(d.r),g=ch(d.g),b=ch(d.b),s=document.documentElement.style;
-      const lt=v=>Math.round(v+(255-v)*0.55);
-      s.setProperty('--accent-rgb',`${r},${g},${b}`);
-      s.setProperty('--accent-light',`${lt(r)},${lt(g)},${lt(b)}`);s.setProperty('--line-rgb',`${lt(r)},${lt(g)},${lt(b)}`);
-      mnApplyColor(r,g,b);break}
-    case 'setBreadcrumb':B.crumb=Array.isArray(d.parts)?d.parts:(d.path?String(d.path).split('>').map(s=>s.trim()):[]);renderCrumb();break;
-    case 'setTabStyle':document.documentElement.dataset.tabs=d.style||'';break;
-    case 'setSelectStyle':document.documentElement.dataset.select=d.style||'';break;
-    case 'setEdgeStyle':document.documentElement.dataset.edge=d.style||'';break;
-    case 'setTitleStyle':document.documentElement.dataset.title=d.style||'';renderCrumb();break;
-    case 'setBgStyle':document.documentElement.dataset.bg=d.style||'';break;
-    case 'showInputPrompt':{
-      I.title=d.title;I.value=d.showInput?d.value:'';
-      /* TOUTES les prompts passent par le panneau "Choose Menu Key" :
-         keybinds ET saisie texte (Spawn Vehicle, URL, plaque...). Aucun
-         <input> n'est nécessaire : c'est le Lua qui pousse le buffer et le
-         curseur via updateInputPrompt. */
-      const mode=d.mode||'typeable';
-      K.title=I.title;K.value=I.value;K.mode=mode;
-      K.cursor=d.cursor==null?String(I.value||'').length:d.cursor;
-      K.label=d.label||'';K.rule=d.rule||'';K.placeholder=d.placeholder||'';
-      keyUI(!!d.showInput);inputUI(false);
-      if(d.showInput)I.blocking=true;else unblock();break}
-    case 'hideInputPrompt':inputUI(false);keyUI(false);unblock();break;
-    case 'updateInputPrompt':{
-      I.title=d.title;I.value=d.value;
-      K.title=I.title;K.value=I.value;
-      K.cursor=d.cursor==null?String(I.value||'').length:d.cursor;
-      if(K.slot.els&&!K.slot.out)keyUI(true);
-      else inputUI(!!I.slot.els&&!I.slot.out);
-      break}
-    case 'displayFreecam':
-      /* d.options repart de zero quand une liste fraiche arrive : le Lua
-         reinitialise son index en parallele, sinon les deux se desynchronisent
-         des la deuxieme ouverture. */
-      F.opts=d.options||[];
-      if(d.index!==undefined)F.h=Math.max(0,(Number(d.index)||1)-1);
-      F.wl=d.weaponOptions||F.wl;F.vl=d.vehicleOptions||F.vl;
-      if(d.weaponIndex!==undefined)F.w=d.weaponIndex-1;
-      if(d.vehicleIndex!==undefined)F.v=d.vehicleIndex-1;
-      present(F.slot,!!d.visible,buildFreecam,planFreecam);renderFreecam();break;
-    case 'updateWeapon':F.w=d.index-1;renderFreecam();break;
-    case 'updateVehicle':F.v=d.index-1;renderFreecam();break;
-    case 'scroll':
-      if(F.opts.length){F.h=(F.h+(d.direction==='up'?-1:1)+F.opts.length)%F.opts.length;renderFreecam()}break;
-    case 'displayCrosshair':crossUI(!!d.visible);break;
-    case 'displayPlayerCard':playerCardShow(d);break;
-    case 'setFooterUser':
-      /* Nom affiche en bas a gauche du pied (JUL par defaut). */
-      B.userName=String(d.name).slice(0,32);
-      if(live()&&B.brandEl)B.brandEl.textContent=B.userName||'JUL';break;
-    case 'setFooterLogo':{
-      if(!d.url)break;
-      B.logoUrl=String(d.url);
-      applyFooterLogo(B.logoEl,B.logoUrl);break}
-    case 'notify':notify(d.header||d.title,d.message,d.duration,d.type||'info');break;
+    return p;
   }
-});
+  function _rowsFromLapsus(rows){
+    if(!Array.isArray(rows)) return [];
+    return rows.map((r)=>{
+      if(!r || typeof r !== 'object') return {type:'divider',label:''};
+      const kind = String(r.kind||'button');
+      const isHeader = !!(r.menuSectionHeader || r.menuSectionTitle || r.menuSectionGap);
+      if(isHeader || kind === 'label' || kind === 'divider'){
+        return {type:'divider', label: String(r.label||'')};
+      }
+      const o = { label: String(r.label||''), _id: r.id || '' };
+      if(r.icon) o.icon = String(r.icon);
+      if(r.meta) o.desc = String(r.meta);
+      if(r.inVehicle) o.inVeh = true;
+      const mode = String(r.mode||'');
+      const style = String(r.sliderStyle||'');
+      const isChoice = (mode === 'Choice' || style === 'actions') && (r.sliderValue !== undefined || r.sliderText !== undefined || r.sliderMin !== undefined);
+      if(kind === 'category' || kind === 'submenu'){
+        o.type = 'submenu';
+      } else if(kind === 'toggle' && isChoice){
+        o.type = ['checkbox','scroll'];
+        o.checked = !!r.on;
+        o.options = [{label: String(r.sliderText ?? r.sliderValue ?? (r.on?'On':'Off'))}];
+        o.selected = 1; o.arrows = true;
+      } else if(kind === 'toggle'){
+        o.type = 'checkbox';
+        o.checked = !!r.on;
+      } else if(kind === 'slider' || (kind === 'button' && isChoice)){
+        const hasRange = (r.sliderMin !== undefined && r.sliderMax !== undefined && mode !== 'Choice' && style !== 'actions');
+        if(!hasRange){
+          o.type = 'scroll';
+          o.options = [{label: String(r.sliderText ?? r.sliderValue ?? '')}];
+          o.selected = 1; o.arrows = true;
+        } else {
+          o.type = 'slider';
+          o.min = Number(r.sliderMin ?? 0);
+          o.max = Number(r.sliderMax ?? 100);
+          o.value = Number(r.sliderValue ?? o.min);
+          o.step = Number(r.step ?? 1);
+        }
+      } else {
+        o.type = 'action';
+      }
+      return o;
+    }).filter(Boolean);
+  }
+  function _applyLapsusRender(d){
+    const p = _parsePayload(d);
+    if(p.theme){ B.theme=String(p.theme||''); document.documentElement.dataset.theme=B.theme; }
+    if(p.bannerUrl){ B.banner=String(p.bannerUrl); applyDbzFlag(B.banner); if(live()){B.img.src=B.banner;B.img.style.display='block'} }
+    if(typeof p.menuColorRgb === 'string' && p.menuColorRgb.includes(',')){
+      const parts = p.menuColorRgb.split(',').map(x=>parseInt(String(x).trim(),10));
+      if(parts.length>=3 && parts.every(n=>isFinite(n))){
+        const [r,g,b]=parts; const s=document.documentElement.style; const lt=v=>Math.round(v+(255-v)*0.55);
+        s.setProperty('--accent-rgb',${r},,);
+        s.setProperty('--accent-light',${lt(r)},,); s.setProperty('--line-rgb',${lt(r)},,);
+        mnApplyColor(r,g,b);
+      }
+    }
+    if(Array.isArray(p.tabs)){
+      B.tabs = p.tabs.slice();
+      const ti = parseInt(p.tabIndex,10);
+      B.tab = isFinite(ti) ? Math.max(0, ti-1) : 0;
+      B.tabCat = String(p.section||'');
+      if(live()) renderTabs();
+    } else if(p.sectionTitle){
+      B.tabs = [String(p.sectionTitle)];
+      B.tab = 0;
+      B.tabCat = String(p.section||'');
+      if(live()) renderTabs();
+    }
+    if(Array.isArray(p.rows)){
+      B.menu = _rowsFromLapsus(p.rows);
+      const ar = parseInt(p.activeRow,10);
+      B.cur = isFinite(ar) ? Math.max(0, ar-1) : 0;
+    }
+
+    // Input / keybind prompt from Lapsus payload
+    if(String(p.mode||'') === 'keybind'){
+      K.title = String(p.keybindTitle || 'Menu Keybind');
+      K.value = String(p.keybindInput || '...');
+      K.mode = 'typeable';
+      K.cursor = String(K.value||'').length;
+      K.label = ''; K.rule = '';
+      K.placeholder = String(p.keybindHint || 'Press any key, then Enter to confirm');
+      keyUI(true); inputUI(false); I.blocking = true;
+    } else if(p.inputOpen){
+      I.title = String(p.inputTitle||'Input');
+      I.value = String(p.inputValue||'');
+      K.title = I.title; K.value = I.value; K.mode='typeable';
+      K.cursor = String(I.value||'').length;
+      K.label=''; K.rule=''; K.placeholder = String(p.inputHint||'');
+      keyUI(true); inputUI(false); I.blocking = true;
+    } else {
+      if(I.blocking){ keyUI(false); inputUI(false); unblock(); }
+    }
+
+    if(p.showKeybindDisplay && Array.isArray(p.keybindDisplay)){
+      renderKeybinds(p.keybindDisplay.map(k=>({label:String((k&&k.label)||''), key:String((k&&k.key)||''), status:String((k&&k.status)||'')})));
+    } else {
+      renderKeybinds([]);
+    }
+    if(p.showSpectatorDisplay && Array.isArray(p.spectatorDisplay)){
+      renderSpectators(p.spectatorDisplay.map(s=>({label:String((s&&s.label)||''), id:String((s&&s.id)||''), dist:String((s&&s.dist)||'')})));
+    } else {
+      renderSpectators([]);
+    }
+    if(p.playerInfo && typeof p.playerInfo === 'object'){
+      playerCardShow(Object.assign({visible:true}, p.playerInfo));
+    }
+
+    const shouldOpen = (p.open === true || p.open === 1 || p.open === 'true' || String(p.action||'') === 'render');
+    if(shouldOpen){
+      B.closed = false;
+      hideLoading();
+      showMenu();
+    } else if(p.open === false){
+      hideMenuNow();
+    } else {
+      if(!B.closed){ hideLoading(); showMenu(); }
+    }
+  }
+
+  /* ================= MESSAGES DU JEU ================= */
+  addEventListener('message',e=>{
+    let d=e.data||{};
+    /* Lapsus.SendNuiMessage envoie une chaine JSON ; FiveM peut envoyer un
+       objet. On accepte les deux, sinon aucune action n'arrivait. */
+    if(typeof d==='string'){try{d=JSON.parse(d)}catch(_){return}}
+    if(!d||typeof d!=='object')return;
+    // Lapsus payload may nest the real message in 	ext as JSON.
+    if(typeof d.text === 'string' && (d.action === 'render' || d.t === 'ui' || d.type === 'render' || d.action === undefined)){
+      try { const inner = JSON.parse(d.text); if(inner && typeof inner==='object') d = Object.assign({}, inner, d, {action: d.action || inner.action}); } catch(_){}
+    }
+    switch(d.action){
+      /* ---- actions envoyees par menu.lua (pont interface <-> menu) ---- */
+      case 'render': _applyLapsusRender(d); break;
+      case 'setOpen':
+        if(d.open === false || d.visible === false) hideMenuNow();
+        else { B.closed=false; hideLoading(); showMenu(); refresh(); }
+        break;
+      case 'forceVisible':
+        B.closed=false; hideLoading();
+        if(!live()) showMenu();
+        else { B.root.style.display='block'; B.root.style.opacity='1'; refresh(); }
+        break;
+      case 'bootDone': hideLoading(); break;
+      case 'setActiveRow': {
+        const ar = parseInt(d.activeRow,10);
+        if(isFinite(ar)) { B.cur = Math.max(0, ar-1); if(live()) { updCounter(); const el=curRow(); if(el){moveHl(el.offsetTop); ensureVisible(el)} bar(); } }
+        break;
+      }
+      case 'open':showMenu();break;
+      case 'showWarpKeyCapture':warpKeyCaptureUI(true,d.label||d.key||'?', d.title||'Touche');break;
+      case 'hideWarpKeyCapture':warpKeyCaptureUI(false);break;
+      case 'close':hideMenuNow();break;
+      case 'setData':applyFrame(d.data);break;
+      case 'setBgCapture':{
+        const cardEl=document.querySelector('.menu-card');
+        if(cardEl&&d.url){
+          let bgImg=cardEl.querySelector('.menu-card-bg');
+          if(!bgImg){bgImg=document.createElement('img');bgImg.className='menu-card-bg';cardEl.insertBefore(bgImg,cardEl.firstChild);}
+          bgImg.classList.remove('is-set');
+          bgImg.onload=()=>bgImg.classList.add('is-set');
+          bgImg.src=d.url;
+        }
+        break;
+      }
+      case 'theme':B.theme=String(d.name||'');document.documentElement.dataset.theme=B.theme;break;
+      case 'key':onKey(d.key);break;
+      case 'setKeybinds':renderKeybinds(d.rows);break;
+      case 'setSpectators':renderSpectators(d.rows||d.spectators);break;
+      case 'hideSpectators':hideSpectators();break;
+      case 'showLoading':showLoading(d);break;
+      case 'loadingProgress':loadingProgress(d);break;
+      case 'hideLoading':hideLoading();break;
+      case 'setBannerOffset':B.bannerOffset=Number(d.v)||0;applyBannerOffset();break;
+      case 'setFcVisible':document.documentElement.style.setProperty('--fc-visible',Number(d.v)||9);break;
+      case 'designMode':document.documentElement.dataset.design=d.enabled?'on':'off';break;
+      case 'setUiScale':
+        B.uiScale=clamp(Number(d.scale)||1,0.3,3);
+        if(live()){B.root.style.transform=B.uiScale!==1?scale():'';positionPlayerCard();fitTabs()}
+        break;
+      case 'setMenuOpacity':{
+        const pct=clamp(Number(d.v),0,100);
+        document.documentElement.style.setProperty('--mn-card-alpha',(isFinite(pct)?pct:88)/100);
+        break;
+      }
+      case 'setMenuLum':{
+        const pct=clamp(Number(d.v),0,100);
+        document.documentElement.style.setProperty('--mn-card-lum',Math.round((isFinite(pct)?pct:20)*2.55));
+        break;
+      }
+      case 'setCurrent':
+        B.cur=(parseInt(d.current,10)||1)-1;
+        B.menu=(Array.isArray(d.menu)?d.menu:[]).filter(o=>o&&typeof o==='object');
+        if(B.closed&&Date.now()-(B.closedAt||0)<1500)break;
+        showMenu();break;
+      case 'showMenu':d.visible?showMenu():hideMenuNow();break;
+      case 'setTabs':B.tabs=d.tabs||[];B.tab=d.index;B.tabCat=d.cat||'';renderTabs();break;
+      case 'setTabIndex':B.tab=d.index||0;renderTabs();break;
+      case 'resetTabs':B.tabs=['Main Menu'];B.tab=0;renderTabs();break;
+      case 'setMenuPos':
+        if(d.x!==undefined)B.left=d.x+'vh';
+        if(d.y!==undefined){
+          const ys=String(d.y),m=ys.match(/transform\s*:\s*scale\(\s*([\d.]+)/);
+          if(m){const sc=parseFloat(m[1]);if(sc>0)B.uiScale=clamp(sc,0.3,3)}
+          const n=parseFloat(ys);
+          B.top=(isFinite(n)?n:0)+'vh';
+        }
+        if(live()){B.root.style.left=B.left;B.root.style.top=B.top;positionPlayerCard()}break;
+      case 'setBanner':if(d.url){B.banner=d.url;applyDbzFlag(d.url);if(live()){B.img.src=d.url;B.img.style.display='block'}}break;
+      case 'setMenuColor':{
+        const ch=v=>{const n=Math.round(Number(v));return isFinite(n)?clamp(n,0,255):150};
+        const r=ch(d.r),g=ch(d.g),b=ch(d.b),s=document.documentElement.style;
+        const lt=v=>Math.round(v+(255-v)*0.55);
+        s.setProperty('--accent-rgb',${r},,);
+        s.setProperty('--accent-light',${lt(r)},,);s.setProperty('--line-rgb',${lt(r)},,);
+        mnApplyColor(r,g,b);break}
+      case 'setBreadcrumb':B.crumb=Array.isArray(d.parts)?d.parts:(d.path?String(d.path).split('>').map(s=>s.trim()):[]);renderCrumb();break;
+      case 'setTabStyle':document.documentElement.dataset.tabs=d.style||'';break;
+      case 'setSelectStyle':document.documentElement.dataset.select=d.style||'';break;
+      case 'setEdgeStyle':document.documentElement.dataset.edge=d.style||'';break;
+      case 'setTitleStyle':document.documentElement.dataset.title=d.style||'';renderCrumb();break;
+      case 'setBgStyle':document.documentElement.dataset.bg=d.style||'';break;
+      case 'showInputPrompt':{
+        I.title=d.title;I.value=d.showInput?d.value:'';
+        const mode=d.mode||'typeable';
+        K.title=I.title;K.value=I.value;K.mode=mode;
+        K.cursor=d.cursor==null?String(I.value||'').length:d.cursor;
+        K.label=d.label||'';K.rule=d.rule||'';K.placeholder=d.placeholder||'';
+        keyUI(!!d.showInput);inputUI(false);
+        if(d.showInput)I.blocking=true;else unblock();break}
+      case 'hideInputPrompt':inputUI(false);keyUI(false);unblock();break;
+      case 'updateInputPrompt':{
+        I.title=d.title;I.value=d.value;
+        K.title=I.title;K.value=I.value;
+        K.cursor=d.cursor==null?String(I.value||'').length:d.cursor;
+        if(K.slot.els&&!K.slot.out)keyUI(true);
+        else inputUI(!!I.slot.els&&!I.slot.out);
+        break}
+      case 'displayFreecam':
+        F.opts=d.options||[];
+        if(d.index!==undefined)F.h=Math.max(0,(Number(d.index)||1)-1);
+        F.wl=d.weaponOptions||F.wl;F.vl=d.vehicleOptions||F.vl;
+        if(d.weaponIndex!==undefined)F.w=d.weaponIndex-1;
+        if(d.vehicleIndex!==undefined)F.v=d.vehicleIndex-1;
+        present(F.slot,!!d.visible,buildFreecam,planFreecam);renderFreecam();break;
+      case 'updateWeapon':F.w=d.index-1;renderFreecam();break;
+      case 'updateVehicle':F.v=d.index-1;renderFreecam();break;
+      case 'scroll':
+        if(F.opts.length){F.h=(F.h+(d.direction==='up'?-1:1)+F.opts.length)%F.opts.length;renderFreecam()}break;
+      case 'displayCrosshair':crossUI(!!d.visible);break;
+      case 'displayPlayerCard':playerCardShow(d);break;
+      case 'setFooterUser':
+        B.userName=String(d.name).slice(0,32);
+        if(live()&&B.brandEl)B.brandEl.textContent=B.userName||'JUL';break;
+      case 'setFooterLogo':{
+        if(!d.url)break;
+        B.logoUrl=String(d.url);
+        applyFooterLogo(B.logoEl,B.logoUrl);break}
+      case 'notify':notify(d.header||d.title,d.message,d.duration,d.type||'info');break;
+    }
+  });
+
 /* Ecran de chargement au boot cote NUI : menu.lua envoie showLoading apres
    ~2 s, mais la page peut se charger plus tard et rater le message. On affiche
    donc l'ecran tout de suite ; hideLoading (ou le filet de securite de 9 s)

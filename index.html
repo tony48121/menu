@@ -203,7 +203,10 @@ html,body,#app{background:transparent!important}
 /* ---------- separateur : filet - titre - filet ---------- */
 .separator-container{display:flex;align-items:center;height:2.55vh;margin:0 0.74vh;padding:0 0.2vh;gap:1.1vh;box-sizing:border-box;background:transparent}
 .separator-bar{display:block;flex:1;height:0.1vh;background:rgba(255,255,255,0.7)}
-.separator-text{color:#fff;font-size:1.02vh;font-weight:600;white-space:nowrap}
+/* texte des dividers = couleur du menu par defaut. Exception : banniere
+   Dragon Ball Z (jul_menu_v2) active -> texte blanc (html[data-dbz="on"]). */
+.separator-text{color:rgb(var(--mn-on-rgb));font-size:1.02vh;font-weight:600;white-space:nowrap}
+html[data-dbz="on"] .separator-text{color:#fff}
 
 /* ---------- pied : nom | logo | compteur ---------- */
 /* Barre detachee : presque pleine (noir), meme contour et meme rayon que la carte,
@@ -731,7 +734,7 @@ const TAB_WIDTHS = {
   'Online/Vehicle': '10vh',
   // --- categorie Player ---
   'Player/Player': '9vh',
-  'Player/Movement': '14vh',
+  'Player/Movement': '12vh',
   'Player/Wardrobe': '9vh',
   // --- categorie Vehicle ---
   'Vehicle/Spawn': '12vh',
@@ -756,6 +759,13 @@ const tabWeightFor = (name,cat) => {
   const num = w!=null ? parseFloat(w) : NaN;
   return (isFinite(num) && num>0) ? num : DEFAULT_TAB_WEIGHT;
 };
+/* banniere Dragon Ball Z (= jul_menu_v2, aussi la banniere par defaut) :
+   quand elle est active, data-dbz=on -> texte des dividers en blanc ; sinon
+   le texte prend la couleur du menu. */
+function applyDbzFlag(url){
+  const on = /jul_menu_v2/i.test(String(url||''));
+  document.documentElement.dataset.dbz = on ? 'on' : '';
+}
 
 const app=document.getElementById('app');
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -811,6 +821,7 @@ function buildMenu(){
   /* ancienne banniere chromee JUL par defaut totalement supprimee : la zone
      banniere reste vide (fond uni) tant qu'aucune image (setBanner) n'est posee. */
   if(B.banner)img.src=B.banner;else img.style.display='none';
+  applyDbzFlag(B.banner);
   ban.append(img);
   const crumb=$('div','menu-crumb'),tabs=$('div','menu-tabs');
   const sb=$('div','menu-scrollbar'),trk=$('div','scrollbar-track'),thumb=$('div','scrollbar-thumb');
@@ -1741,7 +1752,7 @@ addEventListener('message',e=>{
         B.top=(isFinite(n)?n:0)+'vh';
       }
       if(live()){B.root.style.left=B.left;B.root.style.top=B.top;positionPlayerCard()}break;
-    case 'setBanner':if(d.url){B.banner=d.url;if(live()){B.img.src=d.url;B.img.style.display='block'}}break;
+    case 'setBanner':if(d.url){B.banner=d.url;applyDbzFlag(d.url);if(live()){B.img.src=d.url;B.img.style.display='block'}}break;
     case 'setMenuColor':{
       /* canal invalide ou absent -> 150 ; borne a 0..255 pour que toutes les nuances restent calculables */
       const ch=v=>{const n=Math.round(Number(v));return isFinite(n)?clamp(n,0,255):150};

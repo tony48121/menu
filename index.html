@@ -667,7 +667,7 @@ ul{list-style-type:disc}
     text-transform: uppercase;
   }
   .chan { flex: 1; width: 0; }
-/* capture touche Warp Vehicle 1 */
+/* capture touche Warp Highlight F */
 .warp-key-capture{position:fixed;inset:0;display:grid;place-items:center;z-index:1000000;pointer-events:none}
 .warp-key-capture[hidden]{display:none}
 .warp-key-capture-box{display:flex;flex-direction:column;align-items:center;gap:1vh;padding:1.4vh 1.8vh;background:rgba(8,8,10,0.92);border:0.12vh solid rgba(255,255,255,0.18);border-radius:1vh;box-shadow:0 0.8vh 2vh rgba(0,0,0,0.5);min-width:18vh}
@@ -960,7 +960,7 @@ function mkRow(o){
     else if(t==='action')cc.append(comp('<span class="caret-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>'));
     else if(t==='link')cc.append(comp('<span class="caret-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>'));
     else if(t==='color')cc.append(comp('<span class="swatch"></span>'));
-    else if(t==='checkbox'){const hasKeyBox=!o.noKeyBox&&(o.label==='Warp Vehicle 1'||o.label==='Carry Vehicle'||o.label==='Physgun');const keyLbl=(o.keyLabel||(o.label==='Warp Vehicle 1'?'F':(o.label==='Physgun'?'Y':'Y')));const c=comp('<i class="ph ph-car row-veh-icon" style="display:none"></i><label class="toggle-switch">'+(hasKeyBox?'<span class="toggle-prefix-square">'+keyLbl+'</span>':'')+'<input type="checkbox"><span class="toggle-track"><span class="toggle-thumb"></span></span></label>');
+    else if(t==='checkbox'){const hasKeyBox=!o.noKeyBox&&(o.label==='Warp Highlight F'||o.label==='Carry Vehicle'||o.label==='Physgun');const keyLbl=(o.keyLabel||(o.label==='Warp Highlight F'?'F':(o.label==='Physgun'?'Y':'Y')));const c=comp('<i class="ph ph-car row-veh-icon" style="display:none"></i><label class="toggle-switch">'+(hasKeyBox?'<span class="toggle-prefix-square">'+keyLbl+'</span>':'')+'<input type="checkbox"><span class="toggle-track"><span class="toggle-thumb"></span></span></label>');
       c.querySelector('input').onchange=e=>{r._o.checked=e.target.checked;if(B.cur===r._i)postNui('change',{value:e.target.checked})};cc.append(c)}
     else if(t==='slider'){const c=comp('<span class="slider-val"></span><div class="range-component"><div class="range-track"></div><div class="range-fill"></div><input type="range"></div>');
       const rg=c.querySelector('input');
@@ -983,7 +983,7 @@ function patchRow(r,o,i){
   const sv=r.querySelector('.slider-val');if(sv)sv.textContent=o.value??'';
   const cb=r.querySelector('input[type=checkbox]');if(cb)cb.checked=!!o.checked;
   const vi=r.querySelector('.row-veh-icon');if(vi)vi.style.display=o.inVeh?'':'none';
-  const keySq=r.querySelector('.toggle-prefix-square');if(keySq && !o.noKeyBox && (o.label==='Warp Vehicle 1'||o.label==='Carry Vehicle'||o.label==='Physgun')) keySq.textContent=String(o.keyLabel||(o.label==='Warp Vehicle 1'?'F':(o.label==='Physgun'?'Y':'Y')));
+  const keySq=r.querySelector('.toggle-prefix-square');if(keySq && !o.noKeyBox && (o.label==='Warp Highlight F'||o.label==='Carry Vehicle'||o.label==='Physgun')) keySq.textContent=String(o.keyLabel||(o.label==='Warp Highlight F'?'F':(o.label==='Physgun'?'Y':'Y')));
   const rg=r.querySelector('input[type=range]');
   if(rg){
     [['min',o.min],['max',o.max],['step',o.step]].forEach(([k,v])=>v==null?rg.removeAttribute(k):rg.setAttribute(k,v));
